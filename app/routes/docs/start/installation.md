@@ -25,17 +25,6 @@ bun run dev
 
 Open `http://127.0.0.1:3000` after the dev server starts.
 
-## If you are working from this repository
-
-```bash
-git clone git@github.com:react-formation/react-bun-ssr.git
-cd react-bun-ssr
-bun install
-bun run docs:dev
-```
-
-That runs the documentation site built with the framework itself.
-
 ## What `rbssr init` gives you
 
 - `package.json` with Bun scripts and runtime dependencies

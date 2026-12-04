@@ -78,11 +78,6 @@
       },
       {
         "depth": 2,
-        "id": "if-you-are-working-from-this-repository",
-        "text": "If you are working from this repository"
-      },
-      {
-        "depth": 2,
         "id": "what-rbssr-init-gives-you",
         "text": "What rbssr init gives you"
       },
@@ -2016,49 +2011,6 @@
         "text": "ImageProps"
       }
     ],
-    "prevSlug": "api/react-bun-ssr-route",
-    "nextSlug": "migration/from-demo-template"
-  },
-  {
-    "slug": "migration/from-demo-template",
-    "title": "Migrating from Demo Template to Bun-Native Docs",
-    "navTitle": "From Demo Template",
-    "description": "Move an older react-bun-ssr demo-style setup to the current docs-first Bun-native project structure, route layout, and framework defaults.",
-    "section": "Migration",
-    "kind": "migration",
-    "order": 32,
-    "tags": [
-      "migration",
-      "template",
-      "upgrade"
-    ],
-    "headings": [
-      {
-        "depth": 2,
-        "id": "migration-goals",
-        "text": "Migration goals"
-      },
-      {
-        "depth": 2,
-        "id": "typical-migration-steps",
-        "text": "Typical migration steps"
-      },
-      {
-        "depth": 2,
-        "id": "validation-checklist",
-        "text": "Validation checklist"
-      },
-      {
-        "depth": 2,
-        "id": "related-guides",
-        "text": "Related guides"
-      },
-      {
-        "depth": 2,
-        "id": "next-step",
-        "text": "Next step"
-      }
-    ],
-    "prevSlug": "api/react-bun-ssr-image"
+    "prevSlug": "api/react-bun-ssr-route"
   }
 ]

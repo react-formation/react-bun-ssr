@@ -2,11 +2,11 @@ import { expect, test } from '@playwright/test';
 import { toAbsoluteUrl } from '../../../app/lib/site.ts';
 
 test.describe('Documentation app', () => {
-  test('renders docs home and search UI', async ({ page }) => {
+  test('renders the homepage and search UI', async ({ page }) => {
     await page.goto('/');
-    await expect(page).toHaveURL(/\/docs$/);
+    await expect(page).toHaveURL(/\/$/);
     await expect(
-      page.getByRole('heading', { name: /Everything you need to build with react-bun-ssr/i }),
+      page.getByRole('heading', { name: /A clearer way to build React on Bun/i }),
     ).toBeVisible();
 
     await page.getByRole('button', { name: /Search/i }).click();

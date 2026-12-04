@@ -59,11 +59,11 @@ jobs:
         with:
           bun-version: "1.4.5"
 
-      - name: Install framework deps
-        run: bun install --frozen-lockfile
-
       - name: Register framework link
         run: bun link
+
+      - name: Install framework deps
+        run: bun install --frozen-lockfile
 
       - name: Install sandbox starter deps
         working-directory: examples/sandbox-starter

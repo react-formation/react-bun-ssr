@@ -72,7 +72,7 @@ export async function loader({ cookies }: LoaderContext) {
 }
 ```
 
-Do not document or expect a framework `cookies()` helper here, because it does not exist in this project.
+The framework does not provide a `cookies()` helper. Use `ctx.cookies` in loaders and actions, and `ctx.response.cookies` to set or clear response cookies.
 
 Official Bun docs:
 

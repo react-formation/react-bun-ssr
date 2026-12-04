@@ -10,7 +10,7 @@ tags: tests,unit,integration,e2e
 
 # Testing
 
-The framework repo itself uses a layered test model, and application code should follow the same pattern.
+Use a layered test model to cover your application's behavior at different levels.
 
 ## Recommended layers
 

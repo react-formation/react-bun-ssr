@@ -6,7 +6,7 @@ import { createServer } from "../../../framework/runtime/server";
 setDefaultTimeout(20_000);
 
 describe("docs app SEO routing", () => {
-  it("redirects duplicate docs URLs and renders canonical docs URLs", async () => {
+  it("renders the homepage and canonical docs URLs", async () => {
     const server = createServer(
       {
         appDir: path.join(process.cwd(), "app"),
@@ -41,8 +41,9 @@ describe("docs app SEO routing", () => {
     expect(trailingSlashResponse.headers.get("location")).toBe("/docs?utm_source=test");
 
     const rootResponse = await server.fetch(new Request("http://localhost/"));
-    expect(rootResponse.status).toBe(308);
-    expect(rootResponse.headers.get("location")).toBe("/docs");
+    expect(rootResponse.status).toBe(200);
+    const rootHtml = await rootResponse.text();
+    expect(rootHtml).toContain("A clearer way to build");
 
     const wwwResponse = await server.fetch(new Request("https://www.react-bun-ssr.dev/docs/?utm_source=test"));
     expect(wwwResponse.status).toBe(308);

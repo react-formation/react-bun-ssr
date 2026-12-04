@@ -248,18 +248,6 @@ export const sidebar: SidebarSection[] = [
       },
     ],
   },
-  {
-    id: "migration",
-    title: "Migration",
-    items: [
-      {
-        title: "From Demo Template",
-        slug: "migration/from-demo-template",
-        description: "Move an older demo-style setup onto the docs-first product architecture.",
-        kind: "migration",
-      },
-    ],
-  },
 ];
 
 export function flattenSidebarItems(): Array<SidebarItem & { sectionId: string; sectionTitle: string }> {

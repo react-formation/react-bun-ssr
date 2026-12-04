@@ -1,0 +1,9 @@
+[Unit]
+Description=Update the react-bun-ssr site from the tested image
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/services/react-bun-ssr/update-site.sh

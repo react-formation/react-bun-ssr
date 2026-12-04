@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 
-FROM oven/bun:1.3.10 AS builder
+FROM oven/bun:1.3.14 AS builder
 WORKDIR /app
 
 COPY package.json bun.lock ./
@@ -12,7 +12,7 @@ RUN bun link && bun install --frozen-lockfile
 COPY . .
 RUN bun run docs:build
 
-FROM oven/bun:1.3.10 AS runtime
+FROM oven/bun:1.3.14 AS runtime
 WORKDIR /app
 
 COPY package.json bun.lock ./
@@ -23,10 +23,12 @@ RUN bun link && bun install --frozen-lockfile --production
 
 # Runtime needs framework and app sources in addition to dist artifacts.
 COPY --from=builder /app/dist ./dist
-COPY app ./app
+COPY --from=builder /app/app ./app
 COPY bin ./bin
 COPY rbssr.config.ts ./rbssr.config.ts
 
+RUN mkdir -p /app/.rbssr && chown bun:bun /app/.rbssr
+USER bun
 ENV NODE_ENV=production
 EXPOSE 3000
 

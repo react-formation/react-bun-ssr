@@ -12,6 +12,8 @@ test-results
 
 *.log
 *.local
+.env
+.env.*
 
 # Not required in deploy image build context
 e2e

@@ -1,0 +1,25 @@
+services:
+  site:
+    image: ${SITE_IMAGE:-react-bun-ssr:local}
+    user: "1000:1000"
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3002:3000"
+    cpus: 1.0
+    mem_limit: 512m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 256
+    healthcheck:
+      test: ["CMD", "bun", "-e", "const r = await fetch('http://127.0.0.1:3000/docs'); if (!r.ok || !(await r.text()).includes('<html')) process.exit(1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"

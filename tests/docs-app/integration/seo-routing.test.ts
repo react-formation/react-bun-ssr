@@ -19,6 +19,7 @@ describe("docs app SEO routing", () => {
 
     const docsResponse = await server.fetch(new Request("http://localhost/docs"));
     expect(docsResponse.status).toBe(200);
+    expect(docsResponse.headers.get("cache-control")).toContain("no-transform");
     const docsHtml = await docsResponse.text();
     expect(docsHtml).toContain(`<link rel="canonical" href="${toAbsoluteUrl("/docs")}"/>`);
     expect(docsHtml).toContain(`<meta property="og:url" content="${toAbsoluteUrl("/docs")}"/>`);
@@ -42,5 +43,9 @@ describe("docs app SEO routing", () => {
     const rootResponse = await server.fetch(new Request("http://localhost/"));
     expect(rootResponse.status).toBe(308);
     expect(rootResponse.headers.get("location")).toBe("/docs");
+
+    const wwwResponse = await server.fetch(new Request("https://www.react-bun-ssr.dev/docs/?utm_source=test"));
+    expect(wwwResponse.status).toBe(308);
+    expect(wwwResponse.headers.get("location")).toBe("https://react-bun-ssr.dev/docs/?utm_source=test");
   });
 });

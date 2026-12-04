@@ -1,0 +1,10 @@
+[Unit]
+Description=Check for a tested react-bun-ssr image
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

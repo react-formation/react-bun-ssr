@@ -236,6 +236,7 @@ Contributions should keep framework behavior, docs, tests, and generated artifac
 ## Release and deploy
 
 - Pushes to `main` run CI and publish a commit-addressed production image for the OVH VPS. See [production deployment](./deploy/README.md) for the Cloudflare tunnel, update and rollback procedures.
+- After a successful image publication, the VPS checks for updates every five minutes and deploys a healthy candidate.
 - Tags like `v0.1.1-rc.0` publish prereleases to npm under `rc`.
 - Tags like `v0.1.1` publish stable releases to npm under `latest`.
 - The release workflow derives the published package version from the Git tag and rewrites `package.json` in the release job before publishing.

@@ -71,7 +71,8 @@ export async function runBuild(cwd = process.cwd()): Promise<void> {
     }, cwd);
 
     const distClientDir = path.join(resolved.distDir, "client");
-    const generatedDir = path.resolve(cwd, ".rbssr/generated/client-entries");
+    // Production cleanup must not remove entries used by a running dev watcher.
+    const generatedDir = path.resolve(cwd, ".rbssr/generated/build/client-entries");
 
     await Promise.all([
       ensureCleanDirectory(resolved.distDir),

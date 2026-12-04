@@ -48,7 +48,7 @@ export default function BlogLayoutRoute() {
   }
 
   return (
-    <main className={styles.layout}>
+    <main id="main-content" tabIndex={-1} className={styles.layout}>
       <div className={styles.contentColumn}>
         <Link className={styles.backLink} to="/blog">
           Back to blog

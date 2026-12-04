@@ -1,25 +1,24 @@
 .page {
   max-width: 1240px;
   margin: 0 auto;
-  padding: 1.4rem 1.25rem 2.2rem;
+  padding: 3rem 1.5rem 5rem;
   display: grid;
-  gap: 1.4rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
 }
 
 .hero,
 .columns,
 .nextSteps {
-  border: 1px solid var(--line);
-  border-radius: 30px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.97), rgba(255, 255, 255, 0.9));
-  box-shadow: var(--shadow-md);
+  border-bottom: 1px solid var(--line);
+  background: transparent;
 }
 
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.85fr);
   gap: 1.4rem;
-  padding: 1.7rem;
+  padding: 1rem 0 3rem;
 }
 
 .heroCopy h1,
@@ -52,7 +51,7 @@
 .columns li,
 .nextSteps p,
 .statusPanel span {
-  color: #5a6c80;
+  color: var(--muted);
 }
 
 .lead {
@@ -74,13 +73,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 999px;
+  border-radius: 9px;
   padding: 0.74rem 1rem;
   font-weight: 800;
 }
 
 .primaryCta {
-  background: linear-gradient(180deg, #0f766e, #0b5953);
+  background: var(--accent-strong);
   color: #fff;
 }
 
@@ -88,18 +87,18 @@
 .calloutLinks a {
   border: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.92);
-  color: #1d344e;
+  color: #254a35;
 }
 
 .statusPanel {
   display: grid;
   gap: 0.8rem;
   align-content: center;
-  border: 1px solid rgba(15, 29, 43, 0.08);
-  border-radius: 24px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
   background:
     radial-gradient(circle at 12% 18%, rgba(15, 118, 110, 0.14), transparent 36%),
-    linear-gradient(180deg, #f9fbfd, #f2f6fa);
+    linear-gradient(145deg, #f4f8f2, #edf4ed);
   padding: 1rem;
 }
 
@@ -113,7 +112,7 @@
 }
 
 .statusPanel strong {
-  color: #0f1d2b;
+  color: var(--text);
   font-size: 1.35rem;
   line-height: 1.08;
   letter-spacing: -0.04em;
@@ -121,7 +120,7 @@
 
 .columns,
 .nextSteps {
-  padding: 1.5rem;
+  padding: 1rem 0 3rem;
 }
 
 .columns {
@@ -135,15 +134,15 @@
 }
 
 .columns article {
-  border: 1px solid rgba(15, 29, 43, 0.08);
-  border-radius: 24px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
   background: rgba(255, 255, 255, 0.92);
   padding: 1rem;
 }
 
 .columns h3 {
   margin: 0;
-  color: #0f1d2b;
+  color: var(--text);
   letter-spacing: -0.035em;
 }
 
@@ -182,7 +181,7 @@
   .hero,
   .columns,
   .nextSteps {
-    border-radius: 24px;
+    border-radius: 12px;
     padding: 1rem;
   }
 

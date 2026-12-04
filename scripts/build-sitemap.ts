@@ -55,6 +55,7 @@ function resolvePaths(options: BuildSitemapOptions) {
     blogDir,
     publicDir,
     docsIndexFile: path.join(rootDir, "app/routes/docs/index.tsx"),
+    homeFile: path.join(rootDir, "app/routes/index.tsx"),
     blogIndexFile: path.join(rootDir, "app/routes/blog/index.tsx"),
     benchmarksFile: path.join(rootDir, "app/routes/benchmarks.tsx"),
     examplesFile: path.join(rootDir, "app/routes/examples.tsx"),
@@ -150,6 +151,10 @@ export async function buildSitemap(options: BuildSitemapOptions = {}): Promise<S
   const docsManifest = options.docsManifest ?? await buildDocsManifest({ docsDir: paths.docsDir });
   const blogManifest = options.blogManifest ?? await buildBlogManifest({ blogDir: paths.blogDir });
   const defaultStaticRoutes = [
+    {
+      pathname: "/",
+      sourceFile: paths.homeFile,
+    },
     {
       pathname: "/benchmarks",
       sourceFile: paths.benchmarksFile,

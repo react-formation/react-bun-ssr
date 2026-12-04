@@ -21,7 +21,7 @@ export default function BlogIndexPage() {
   const latest = posts[0] ?? null;
 
   return (
-    <div className={styles.page}>
+    <main id="main-content" tabIndex={-1} className={styles.page}>
       <section className={styles.hero}>
         <div className={styles.heroCopy}>
           <p className={styles.eyebrow}>Engineering blog</p>
@@ -85,7 +85,7 @@ export default function BlogIndexPage() {
           ))}
         </div>
       </section>
-    </div>
+    </main>
   );
 }
 

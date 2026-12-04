@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useRequestUrl } from 'react-bun-ssr/route';
 import manifestData from './docs-manifest.json';
 import { sidebar, type DocKind, type SidebarSection } from './_sidebar';
@@ -55,6 +55,7 @@ export default function DocsLayoutRoute() {
   const sidebarData = sidebar as SidebarSection[];
 
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuToggleRef = useRef<HTMLButtonElement>(null);
 
   const currentSlug = getCurrentSlug(url.pathname);
   const currentEntry = manifest.find(entry => entry.slug === currentSlug) ?? null;
@@ -69,10 +70,38 @@ export default function DocsLayoutRoute() {
     setMenuOpen(false);
   }, [currentSlug]);
 
+  useEffect(() => {
+    if (menuOpen) {
+      document.getElementById('docs-sidebar')?.querySelector<HTMLButtonElement>('button')?.focus();
+    }
+  }, [menuOpen]);
+
+  const closeMenu = (): void => {
+    setMenuOpen(false);
+    requestAnimationFrame(() => menuToggleRef.current?.focus());
+  };
+
   return (
-    <main className={styles.layout}>
+    <main id="main-content" tabIndex={-1} className={styles.layout} onKeyDown={event => {
+      if (menuOpen && event.key === 'Escape') {
+        closeMenu();
+      } else if (menuOpen && event.key === 'Tab') {
+        const drawer = document.getElementById('docs-sidebar');
+        const controls = drawer?.querySelectorAll<HTMLElement>('a[href], button:not([disabled])');
+        const first = controls?.[0];
+        const last = controls?.[controls.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last?.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first?.focus();
+        }
+      }
+    }}>
       <button
         type="button"
+        ref={menuToggleRef}
         className={styles.menuToggle}
         aria-expanded={menuOpen}
         aria-controls="docs-sidebar"
@@ -86,16 +115,24 @@ export default function DocsLayoutRoute() {
           type="button"
           className={styles.backdrop}
           aria-label="Close navigation"
-          onClick={() => setMenuOpen(false)}
+          onClick={closeMenu}
         />
       ) : null}
 
-      <aside
+      <div
         id="docs-sidebar"
+        role={menuOpen ? 'dialog' : 'navigation'}
+        aria-modal={menuOpen || undefined}
+        aria-label={menuOpen ? 'Documentation navigation dialog' : 'Documentation sidebar'}
         className={`${styles.sidebar}${menuOpen ? ` ${styles.sidebarOpen}` : ''}`}
       >
         <div className={styles.sidebarHeader}>
-          <p className={styles.sidebarEyebrow}>Documentation</p>
+          <div className={styles.sidebarHeading}>
+            <p className={styles.sidebarEyebrow}>Documentation</p>
+            <button type="button" className={styles.sidebarClose} onClick={closeMenu}>
+              Close
+            </button>
+          </div>
           <button
             type="button"
             className={styles.sidebarSearch}
@@ -110,7 +147,7 @@ export default function DocsLayoutRoute() {
         </div>
 
         <div className={styles.sidebarBody}>
-          <nav className={styles.nav}>
+          <nav className={styles.nav} aria-label="Documentation sections">
             {sidebarData.map(section => (
               <section key={section.id} className={styles.navSection}>
                 <h2>{section.title}</h2>
@@ -123,7 +160,7 @@ export default function DocsLayoutRoute() {
                         to={`/docs/${item.slug}`}
                         className={`${styles.navLink}${active ? ` ${styles.navLinkActive}` : ''}`}
                         aria-current={active ? 'page' : undefined}
-                        onClick={() => setMenuOpen(false)}
+                        onClick={closeMenu}
                       >
                         <span className={styles.navLinkTitle}>{item.title}</span>
                         <span className={styles.navLinkDescription}>{item.description}</span>
@@ -135,7 +172,7 @@ export default function DocsLayoutRoute() {
             ))}
           </nav>
         </div>
-      </aside>
+      </div>
 
       <div className={`${styles.contentColumn}${currentEntry ? '' : ` ${styles.contentColumnWide}`}`}>
         {currentEntry ? (

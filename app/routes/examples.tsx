@@ -64,7 +64,7 @@ bun run start`,
 
 export default function ExamplesPage() {
   return (
-    <main className={styles.page}>
+    <main id="main-content" tabIndex={-1} className={styles.page}>
       <section className={styles.hero} aria-labelledby="examples-title">
         <div className={styles.heroCopy}>
           <p className={styles.eyebrow}>Framework examples</p>

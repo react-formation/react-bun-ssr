@@ -28,7 +28,7 @@ const nonGoals = [
 
 export default function RoadmapPage() {
   return (
-    <main className={styles.page}>
+    <main id="main-content" tabIndex={-1} className={styles.page}>
       <section className={styles.hero} aria-labelledby="roadmap-title">
         <div className={styles.heroCopy}>
           <p className={styles.eyebrow}>Project roadmap</p>

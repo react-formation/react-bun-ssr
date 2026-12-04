@@ -45,6 +45,7 @@ async function runGit(root: string, args: string[], env?: Record<string, string>
 describe("buildSitemap", () => {
   it("builds docs and blog entries, excludes non-canonical routes, and sorts deterministically", async () => {
     const root = await createRoot("sitemap-build");
+    const homeFile = path.join(root, "app/routes/index.tsx");
     const benchmarksFile = path.join(root, "app/routes/benchmarks.tsx");
     const comparisonFile = path.join(root, "app/routes/comparison/react-bun-ssr-vs-nextjs.tsx");
     const examplesFile = path.join(root, "app/routes/examples.tsx");
@@ -55,6 +56,7 @@ describe("buildSitemap", () => {
     await writeText(comparisonFile, "export default function Comparison(){ return null; }");
     await writeText(examplesFile, "export default function Examples(){ return null; }");
     await writeText(roadmapFile, "export default function Roadmap(){ return null; }");
+    await writeText(homeFile, "export default function Home(){ return null; }");
     await writeText(docsIndex, "export default function Docs(){ return null; }");
     await writeText(blogIndex, "export default function Blog(){ return null; }");
 
@@ -109,6 +111,7 @@ describe("buildSitemap", () => {
     });
 
     expect(sitemap.map(entry => entry.pathname)).toEqual([
+      "/",
       "/benchmarks",
       "/blog",
       "/blog/launch-post",
@@ -119,7 +122,7 @@ describe("buildSitemap", () => {
       "/examples",
       "/roadmap",
     ]);
-    expect(sitemap.some(entry => entry.pathname === "/")).toBe(false);
+    expect(sitemap.some(entry => entry.pathname === "/")).toBe(true);
     expect(sitemap.some(entry => entry.pathname.startsWith("/api/"))).toBe(false);
     expect(sitemap.some(entry => entry.pathname === "/router-playground")).toBe(false);
     expect(sitemap.every(entry => entry.absoluteUrl.startsWith(`${SITE_URL}/`))).toBe(true);

@@ -60,11 +60,10 @@ export default function DocsHomePage() {
     <div className={styles.page}>
       <section className={styles.hero}>
         <div className={styles.heroCopy}>
-          <p className={styles.eyebrow}>Bun-native framework docs</p>
-          <h1>Server-rendered React on Bun, without pretending Bun is Node.</h1>
+          <p className={styles.eyebrow}>Documentation</p>
+          <h1>Everything you need to build with react-bun-ssr.</h1>
           <p className={styles.lead}>
-            `react-bun-ssr` gives you file-based routing, streaming SSR, deferred data,
-            client transitions, and first-class markdown routes in one Bun-first stack.
+            Follow a guided path from your first route to production, or jump straight to the part of the framework you need.
           </p>
           <div className={styles.actions}>
             <Link className={styles.primaryCta} to="/docs/start/quick-start">
@@ -73,23 +72,11 @@ export default function DocsHomePage() {
             <Link className={styles.secondaryCta} to="/docs/routing/file-based-routing">
               Explore Routing
             </Link>
-            <Link className={styles.secondaryCta} to="/benchmarks">
-              Read Benchmarks
-            </Link>
-            <Link className={styles.secondaryCta} to="/comparison/react-bun-ssr-vs-nextjs">
-              Compare Next.js
-            </Link>
-            <Link className={styles.secondaryCta} to="/examples">
-              Browse Examples
-            </Link>
-            <Link className={styles.secondaryCta} to="/roadmap">
-              View Roadmap
-            </Link>
           </div>
         </div>
 
         <div className={styles.heroPanel}>
-          <p>Install and boot the docs-grade defaults</p>
+          <p>Start a new project</p>
           <pre>
             <code>{`bun --version\nmkdir task-tracker\ncd task-tracker\nrbssr init\nbun install\nbun run dev`}</code>
           </pre>
@@ -108,8 +95,8 @@ export default function DocsHomePage() {
 
       <section className={styles.pathGrid}>
         <div className={styles.sectionIntro}>
-          <p className={styles.eyebrow}>Choose your path</p>
-          <h2>Start with guided onboarding, then drill into the exact runtime surface.</h2>
+          <p className={styles.eyebrow}>Find your way</p>
+          <h2>Start with the guide that fits your next step.</h2>
         </div>
         <div className={styles.cards}>
           {sidebar
@@ -133,7 +120,7 @@ export default function DocsHomePage() {
       <section className={styles.valueSection}>
         <div className={styles.sectionIntro}>
           <p className={styles.eyebrow}>Why teams pick it</p>
-          <h2>Opinionated where it helps, small where it should stay out of the way.</h2>
+          <h2>A complete foundation, kept simple.</h2>
         </div>
         <div className={styles.valueGrid}>
           {featuredValues.map(item => (
@@ -148,7 +135,7 @@ export default function DocsHomePage() {
       <section className={styles.callout}>
         <div>
           <p className={styles.eyebrow}>Generated reference</p>
-          <h2>API pages stay generated, but they now link back into the guides that explain why each export exists.</h2>
+          <h2>Find the details when you need them.</h2>
           <p>
             Start with the curated API overview, then move into the generated package pages when you
             need exact signatures.

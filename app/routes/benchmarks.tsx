@@ -29,7 +29,7 @@ const constraints = [
 
 export default function BenchmarksPage() {
   return (
-    <main className={styles.page}>
+    <main id="main-content" tabIndex={-1} className={styles.page}>
       <section className={styles.hero} aria-labelledby="benchmarks-title">
         <div className={styles.heroCopy}>
           <p className={styles.eyebrow}>Benchmark evidence</p>

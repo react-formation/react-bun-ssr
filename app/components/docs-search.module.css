@@ -17,10 +17,10 @@
 .searchPanel {
   position: relative;
   width: min(760px, 100%);
-  border: 1px solid rgba(15, 29, 43, 0.08);
-  border-radius: 28px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
   background: rgba(255, 255, 255, 0.96);
-  box-shadow: 0 28px 70px rgba(16, 31, 47, 0.25);
+  box-shadow: 0 16px 70px rgba(16, 31, 47, 0.25);
   overflow: hidden;
 }
 
@@ -49,8 +49,8 @@
 .searchInput {
   width: calc(100% - 2rem);
   margin: 0 1rem 1rem;
-  border: 1px solid rgba(15, 29, 43, 0.08);
-  border-radius: 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
   padding: 0.95rem 1rem;
   background: #f9fbfc;
   color: var(--text);
@@ -69,8 +69,8 @@
   display: grid;
   gap: 0.22rem;
   padding: 0.95rem 1rem;
-  border: 1px solid rgba(15, 29, 43, 0.08);
-  border-radius: 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
   background: #f9fbfc;
 }
 
@@ -80,7 +80,7 @@
 
 .searchResult p {
   margin: 0;
-  color: #617082;
+  color: var(--muted);
   font-size: 0.88rem;
 }
 

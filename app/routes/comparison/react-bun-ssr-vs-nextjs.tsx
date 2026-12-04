@@ -44,7 +44,7 @@ const chooseNext = [
 
 export default function ReactBunSsrVsNextjsPage() {
   return (
-    <main className={styles.page}>
+    <main id="main-content" tabIndex={-1} className={styles.page}>
       <section className={styles.hero} aria-labelledby="comparison-title">
         <div className={styles.heroCopy}>
           <p className={styles.eyebrow}>Framework comparison</p>

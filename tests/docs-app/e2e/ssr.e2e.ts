@@ -6,10 +6,10 @@ test.describe('Documentation app', () => {
     await page.goto('/');
     await expect(page).toHaveURL(/\/docs$/);
     await expect(
-      page.getByRole('heading', { name: /Server-rendered React on Bun/i }),
+      page.getByRole('heading', { name: /Everything you need to build with react-bun-ssr/i }),
     ).toBeVisible();
 
-    await page.getByRole('button', { name: /Search documentation/i }).click();
+    await page.getByRole('button', { name: /Search/i }).click();
     await page.fill('#docs-search', 'loaders');
     await expect(page.locator('#docs-search')).toHaveValue('loaders');
     await expect(
@@ -199,7 +199,7 @@ test.describe('Documentation app', () => {
   }) => {
     await page.goto('/blog');
 
-    await page.getByRole('button', { name: /Search documentation/i }).click();
+    await page.getByRole('button', { name: /Search/i }).click();
     await expect(page.locator('#docs-search')).toBeVisible();
     await page.fill('#docs-search', 'middleware');
     await expect(page.getByRole('link', { name: /Middleware/i }).first()).toBeVisible();

@@ -13,6 +13,7 @@ COPY . .
 RUN bun run docs:build
 
 FROM oven/bun:1.3.14 AS runtime
+LABEL org.opencontainers.image.source="https://github.com/react-formation/react-bun-ssr"
 WORKDIR /app
 
 COPY package.json bun.lock ./

@@ -40,7 +40,7 @@ It is designed around Bun's runtime, server, bundler, markdown support, and file
 Prerequisites:
 
 - Bun `>= 1.3.14`
-- `rbssr` available on PATH in the workflow you use to start a new app
+- `bunx`, included with Bun, to run the initializer
 
 Minimal setup:
 
@@ -48,7 +48,7 @@ Minimal setup:
 bun --version
 mkdir my-app
 cd my-app
-rbssr init
+bunx --package react-bun-ssr rbssr init
 bun install
 bun run dev
 ```

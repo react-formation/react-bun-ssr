@@ -78,7 +78,7 @@ export default function DocsHomePage() {
         <div className={styles.heroPanel}>
           <p>Start a new project</p>
           <pre>
-            <code>{`bun --version\nmkdir task-tracker\ncd task-tracker\nrbssr init\nbun install\nbun run dev`}</code>
+            <code>{`bun --version\nmkdir task-tracker\ncd task-tracker\nbunx --package react-bun-ssr rbssr init\nbun install\nbun run dev`}</code>
           </pre>
           <div className={styles.heroStats}>
             <div>

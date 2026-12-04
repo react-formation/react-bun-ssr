@@ -18,12 +18,14 @@ This page gets a fresh `Task Tracker` workspace to the point where you can start
 bun --version
 mkdir task-tracker
 cd task-tracker
-rbssr init
+bunx --package react-bun-ssr rbssr init
 bun install
 bun run dev
 ```
 
 Open `http://127.0.0.1:3000` after the dev server starts.
+
+`bunx` downloads and runs the `rbssr` CLI for this command. The initializer adds `react-bun-ssr` to your new app's dependencies; `bun install` then installs it locally so the generated `rbssr` scripts can run.
 
 ## What `rbssr init` gives you
 

@@ -10,7 +10,14 @@ tags: cli,rbssr,commands
 
 # CLI
 
-The `rbssr` CLI is intentionally small. Each command maps directly to a framework lifecycle step.
+The `rbssr` CLI is intentionally small. Each command maps directly to a framework lifecycle step. To scaffold an app without installing the CLI globally, run it through `bunx`:
+
+```bash
+bunx --package react-bun-ssr rbssr init
+bun install
+```
+
+The initializer adds `react-bun-ssr` to the new app's dependencies. After `bun install`, the app's scripts can use its local `rbssr` executable.
 
 ## Commands
 

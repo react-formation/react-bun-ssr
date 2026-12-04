@@ -96,7 +96,7 @@ export default function HomePage() {
           <div className={styles.terminalBar}><span aria-hidden="true"><i /><i /><i /></span><span>Terminal</span><span>bash</span></div>
           <pre><code><span className={styles.prompt}>$</span> mkdir my-app
 <br /><span className={styles.prompt}>$</span> cd my-app
-<br /><span className={styles.prompt}>$</span> rbssr init
+<br /><span className={styles.prompt}>$</span> bunx --package react-bun-ssr rbssr init
 <br /><span className={styles.prompt}>$</span> bun install
 <br /><span className={styles.prompt}>$</span> bun run dev
 <br /><span className={styles.success}>✓ Ready on http://localhost:3000</span></code></pre>

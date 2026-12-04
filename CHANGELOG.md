@@ -4,15 +4,27 @@ All notable changes to `react-bun-ssr` are documented in this file.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-04
+
+### Added
+
+- Added the `react-bun-ssr/image` entry point with the `<Image>` component and local image optimization.
+- Added benchmark, examples, roadmap, and React Bun SSR comparison pages to the docs site.
+- Added structured data, sitemap generation, and SEO metadata auditing for the docs site.
+
 ### Changed
 
+- Refined the request and client navigation internals while keeping the public package root stable.
+- Refreshed the docs site design and installation guidance.
+- Raised the minimum supported Bun version to `1.3.14` and updated Bun, TypeScript, React, and test dependencies.
+- Improved production image deployment checks and documentation.
 - Centralized route document projection so SSR documents and client transitions share one path for render payloads, client payloads, managed head markup, and document assets.
 - `rbssr init` now scaffolds new apps with `react-bun-ssr` pinned to `latest` instead of the package version of the local CLI runtime.
 
 ### Tests
 
-- Added document projection unit coverage for render/client payload separation, managed head assets, and catch/error head projection.
-- Updated scaffold integration and package smoke coverage to lock the generated `react-bun-ssr` dependency to `latest`.
+- Added focused coverage for image rendering and optimization, route document projection, client navigation, and scaffolded package metadata.
+- Expanded SEO, package, and production build checks.
 
 ## [0.4.1] - 2026-04-07
 
@@ -187,7 +199,8 @@ All notable changes to `react-bun-ssr` are documented in this file.
 
 > Note: there is no separate `v0.1.0` tag in this repository. `0.1.x` history begins at `v0.1.1`.
 
-[Unreleased]: https://github.com/react-formation/react-bun-ssr/compare/v0.4.1...HEAD
+[Unreleased]: https://github.com/react-formation/react-bun-ssr/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/react-formation/react-bun-ssr/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/react-formation/react-bun-ssr/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/react-formation/react-bun-ssr/compare/v0.3.2...v0.4.0
 [0.3.2]: https://github.com/react-formation/react-bun-ssr/compare/v0.3.1...v0.3.2

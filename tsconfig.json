@@ -20,7 +20,6 @@
 
     "types": ["bun-types"],
 
-    "baseUrl": ".",
     "paths": {
       "@/*": ["./app/*"]
     },

@@ -14,7 +14,7 @@ describe("package dependency ownership", () => {
     expect(rootPackage.dependencies?.["@datadog/browser-rum"]).toBeUndefined();
     expect(rootPackage.dependencies?.["@datadog/browser-rum-react"]).toBeUndefined();
     expect(rootPackage.engines?.bun).toBe(">=1.3.14");
-    expect(rootPackage.devDependencies?.["bun-types"]).toBe("1.3.14");
+    expect(rootPackage.devDependencies?.["bun-types"]).toBe("1.4.5");
     expect(rootPackage.exports?.["./image"]).toEqual({
       types: "./framework/runtime/image-api.ts",
       default: "./framework/runtime/image-api.ts",

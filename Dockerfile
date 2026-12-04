@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 
-FROM oven/bun:1.3.14 AS builder
+FROM oven/bun:1.4.5 AS builder
 WORKDIR /app
 
 COPY package.json bun.lock ./
@@ -12,7 +12,7 @@ RUN bun link && bun install --frozen-lockfile
 COPY . .
 RUN bun run docs:build
 
-FROM oven/bun:1.3.14 AS runtime
+FROM oven/bun:1.4.5 AS runtime
 LABEL org.opencontainers.image.source="https://github.com/react-formation/react-bun-ssr"
 WORKDIR /app
 

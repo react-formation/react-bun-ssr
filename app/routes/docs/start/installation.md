@@ -68,7 +68,7 @@ rbssr.config.ts
 
 ## Rules
 
-- Bun `>= 1.3.10` is the baseline.
+- Bun `>= 1.3.14` is the baseline.
 - The framework expects Bun for dev, build, and production runtime.
 - Keep browser-hydrated route UI modules client-safe.
 - Put Bun-only code in `*.server.ts` or `*.server.tsx` route companions and server-only route files.

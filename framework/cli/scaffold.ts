@@ -172,6 +172,14 @@ export function head() {
 `,
     },
     {
+      filePath: path.join(cwd, "app/css-modules.d.ts"),
+      content: `declare module "*.module.css" {
+  const classes: { readonly [key: string]: string };
+  export default classes;
+}
+`,
+    },
+    {
       filePath: path.join(cwd, "app/root.module.css"),
       content: `:global(*) {
   box-sizing: border-box;

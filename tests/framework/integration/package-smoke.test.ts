@@ -86,6 +86,12 @@ describeConsumer("package smoke", () => {
     expect(result.exitCode).toBe(0);
 
     result = await runProcess({
+      cmd: ["bun", "run", "typecheck"],
+      cwd: consumerDir,
+    });
+    expect(result.exitCode).toBe(0);
+
+    result = await runProcess({
       cmd: ["bun", "run", "build"],
       cwd: consumerDir,
     });

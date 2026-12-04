@@ -4,7 +4,7 @@
 
 ## Prerequisites
 
-- Bun `>= 1.3.10`
+- Bun `>= 1.3.14`
 - macOS/Linux or another Bun-supported environment
 - If Bun is not on PATH in non-interactive shells:
 

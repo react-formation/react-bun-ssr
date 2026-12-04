@@ -36,6 +36,7 @@ describeWhenLoopback("CLI build/start contracts", () => {
       "rbssr.config.ts",
       "app/root.tsx",
       "app/root.module.css",
+      "app/css-modules.d.ts",
       "app/middleware.ts",
       "app/public/favicon.svg",
       "app/routes/index.tsx",

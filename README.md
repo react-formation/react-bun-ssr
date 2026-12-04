@@ -74,6 +74,7 @@ tsconfig.json
 app/
   root.tsx
   root.module.css
+  css-modules.d.ts
   middleware.ts
   public/
     favicon.svg
@@ -89,6 +90,7 @@ rbssr.config.ts
 - `.gitignore`: minimal app-level ignore rules
 - `app/root.tsx`: document shell and top-level layout
 - `app/root.module.css`: starter CSS Module for layout and base presentation
+- `app/css-modules.d.ts`: TypeScript declarations for CSS Modules
 - `app/middleware.ts`: global request pipeline hook
 - `app/public/favicon.svg`: starter public asset
 - `app/routes/index.tsx`: first SSR page route

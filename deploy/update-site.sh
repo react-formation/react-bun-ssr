@@ -2,6 +2,7 @@
 set -Eeuo pipefail
 
 cd /opt/services/react-bun-ssr
+export DOCKER_CONFIG=/opt/services/react-bun-ssr/docker-config
 exec 9>/run/lock/react-bun-ssr-deploy.lock
 flock -n 9 || exit 0
 

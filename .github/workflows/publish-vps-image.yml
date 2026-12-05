@@ -50,3 +50,13 @@ jobs:
           exit 1
       - name: Publish commit-addressed image
         run: docker push "$IMAGE:${{ github.event.workflow_run.head_sha }}"
+      - name: Verify main before deploying
+        env:
+          TESTED_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$TESTED_SHA"
+      - name: Deploy tested image with Coolify
+        env:
+          COOLIFY_URL: ${{ vars.COOLIFY_URL }}
+          COOLIFY_APP_UUID: ${{ vars.COOLIFY_APP_UUID }}
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+        run: python3 deploy/coolify-deploy.py '${{ github.event.workflow_run.head_sha }}'

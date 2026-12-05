@@ -1,44 +1,43 @@
 # Production deployment
 
-The documentation site runs as a dedicated Docker Compose project in `/opt/services/react-bun-ssr` on the existing OVH VPS. The Bun 1.4.5 multi-stage image runs as the `bun` user. Compose binds port 3000 inside the container to `127.0.0.1:3002` on the host, applies CPU and memory limits, rotates logs and checks `/docs`. The existing Cloudflare tunnel uses the host network and routes `react-bun-ssr.dev` and `www.react-bun-ssr.dev` to that local port. The application redirects `www` to the canonical HTTPS domain. The existing Access applications for n8n and finances are separate; the public site has no Access application.
+Since 5 December 2026, the documentation site runs in Coolify on OVH Gravelines, France. Coolify builds the repository Dockerfile at the exact commit that passed CI. The Bun 1.4.5 runtime runs as the `bun` user. Container port 3000 binds to host `127.0.0.1:3003`; a Cloudflare Tunnel serves the existing public hostnames. `www` redirects to the canonical HTTPS origin.
 
-HTML responses carry `Cache-Control: no-transform`: Cloudflare Rocket Loader otherwise rewrites the framework's scripts and prevents hydration. This applies only to this site's HTML, without changing zone-wide settings. Cloudflare may consequently serve that HTML without compression; fingerprinted static assets remain cacheable and Brotli-compressed at the edge.
+## Automatic deployment
 
-Coolify was not installed: this single service already fits the existing Docker and tunnel setup, and another management plane and reverse proxy would increase operational and network complexity. The VPS is in Singapore; measure latency for European visitors rather than assuming it is in Europe.
+After successful CI for a push to `main`, `publish-vps-image.yml` verifies that the tested SHA is still `main`, pins that full SHA in Coolify and requests deployment. The job waits for deployment success and a healthy running application. Its historical filename is retained; its workflow name is **Deploy site with Coolify**.
 
-## CI and automatic updates
+Coolify builds from source and needs no GHCR pull token. The organization's package visibility and security policy were preserved. Repository configuration consists of variables `COOLIFY_URL`, `COOLIFY_APP_UUID`, and secret `COOLIFY_TOKEN`. The API token is limited to this application and expires annually. Changing the Coolify owner password invalidates existing API tokens; reissue deployment credentials when doing so.
 
-`.github/workflows/ci.yml` runs typechecking, tests, documentation checks and build, including browser and consumer tests on main. After a successful main-branch CI run, `publish-vps-image.yml` builds, smoke-tests and publishes `ghcr.io/react-formation/react-bun-ssr:<full-commit-sha>`. The organization requires this package to be private, so the VPS needs a dedicated GitHub classic token with `read:packages` and access to this package. A failed CI or image build publishes no image for that commit.
+Deployments are serialized. Failed CI, a superseded commit, or an unsuccessful build does not replace the healthy production application. Review build/runtime logs and deployment history in https://coolify.react-bun-ssr.dev, application **React Bun SSR Docs GitHub**.
 
-The systemd timer checks GitHub's current `main` SHA every five minutes. `update-site.sh` pulls only that exact SHA's image, starts a network-isolated candidate, checks its SSR response, and verifies that `main` has not advanced before replacing the running container. Compose waits for health; if replacement fails, the script restores the previous image. A temporary GitHub or registry outage leaves the existing container running. The timer needs outbound HTTPS only; it uses a read-only registry credential but no SSH key, webhook or publicly exposed Docker socket. Normal GitHub and GHCR availability and GitHub API rate limits apply. The image tag is tied to a commit, and package write access must remain restricted to trusted maintainers and repository Actions.
+The Singapore polling timer is disabled. `compose.production.yaml`, `update-site.sh` and its systemd units are legacy files; do not install them on the Coolify host. The Fly workflow is manual-only and retained as a fallback.
 
-The Compose file and root-owned updater are host configuration: changes to `compose.production.yaml`, `deploy/update-site.sh` or the systemd units require a deliberate manual installation on the VPS. The image updates automatically; host configuration does not.
+## Runtime configuration and health
 
-## Configuration
+The site has no application secret. `NODE_ENV=production` is set in the image. `RBSSR_SITE_URL` or `PUBLIC_SITE_URL` can override the canonical origin if required; the default is `https://react-bun-ssr.dev`.
 
-The site requires no secret. `NODE_ENV=production` is set in the image. `RBSSR_SITE_URL` or `PUBLIC_SITE_URL` can override the canonical origin if explicitly needed; the default is `https://react-bun-ssr.dev`. `/opt/services/react-bun-ssr/.env` stores the selected `SITE_IMAGE`, not application secrets. The registry login is stored under the root-only `/opt/services/react-bun-ssr/docker-config` directory; Docker's `config.json` is encoded, not encrypted. Rotate the dedicated read-only token before expiry and use `docker --config /opt/services/react-bun-ssr/docker-config login ghcr.io --username USER --password-stdin` as root, supplying the token through standard input. Never commit credentials or place tokens directly in command arguments. If application secrets are needed later, provision a root-readable environment file on the VPS and reference it explicitly from Compose.
+Coolify manages a read-only file at `/opt/healthcheck.ts`, with this probe:
 
-## Operations
-
-On the VPS:
-
-```sh
-cd /opt/services/react-bun-ssr
-sudo docker compose ps
-sudo docker compose logs --tail=100 site
-sudo journalctl -u react-bun-ssr-update.service -n 100 --no-pager
-sudo systemctl status react-bun-ssr-update.timer
-sudo systemctl start react-bun-ssr-update.service
+```ts
+const response = await fetch("http://127.0.0.1:3000/docs");
+process.exit(response.ok && (await response.text()).includes("<html") ? 0 : 1);
 ```
 
-The last command checks the current main SHA and deploys its image only if published and healthy. For a manual rollback:
+The health command is `bun /opt/healthcheck.ts`. It uses the installed runtime. HTTP health checks requiring curl or wget fail because the image contains neither tool.
+
+HTML responses retain `Cache-Control: no-transform` so Cloudflare does not rewrite hydration scripts. Fingerprinted static assets remain cacheable. Other applications' Cloudflare Access policies remain separate.
+
+## Operations and recovery
 
 ```sh
-sudo /opt/services/react-bun-ssr/update-site.sh rollback
+sudo docker ps --format '{{.Names}} {{.Status}} {{.Ports}}'
+curl -fsS http://127.0.0.1:3003/docs
+sudo systemctl status backup-gravelines.timer
+sudo journalctl -u backup-gravelines.service -n 50 --no-pager
 ```
 
-This restores `previous-image` and creates `paused` so the timer does not immediately undo the rollback. Inspect the result with `docker compose ps` and a request to `/docs`. Once the cause is fixed, remove `/opt/services/react-bun-ssr/paused` as root and start the update service to resume. The previous image must still exist locally or remain pullable; do not prune it until it is no longer needed.
+For application rollback, select a known-good full Git commit in Coolify, redeploy it, and verify `/docs` and container health. The site has no database or persistent application volume. Keep the previous image until its replacement is healthy.
 
-For host configuration changes, install the reviewed Compose file as `/opt/services/react-bun-ssr/compose.yaml`, the executable updater as `/opt/services/react-bun-ssr/update-site.sh`, and the two unit files under `/etc/systemd/system`; run `systemctl daemon-reload` and enable the timer. Do not modify the n8n Compose project. Check `docker compose config` before applying changes.
+Host recovery also requires Coolify's PostgreSQL dump and its `APP_KEY` from `/data/coolify/source/.env`, SSH configuration and tunnel environment variables. The daily encrypted offsite backup includes these alongside the shared host's application data. Operator SSH keys and API tokens must never be committed or printed in logs.
 
-For an outage, check container health and logs, local `curl http://127.0.0.1:3002/docs`, then the tunnel status and Cloudflare DNS/Access for the exact hostname. The apex and `www` CNAMEs should point to the existing tunnel; do not remove other tunnel routes or Access applications. The pre-migration apex DNS records and tunnel configuration are backed up locally under `~/.config/react-bun-ssr-migration/`. Restoring those DNS records can return traffic to Fly.io while its deployment still exists; Cloudflare propagation is not instantaneous. Restore the service on a replacement host by installing Docker/Compose, these host files, a known-good image and the existing tunnel route; no application database or persistent volume is required. Back up the host configuration and image references as part of the existing VPS backup policy.
+Changing DNS back to an old host is an infrastructure rollback, not a site deployment. Coordinate it with the other applications: their writable databases must not run independently on both hosts.

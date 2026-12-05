@@ -1,4 +1,4 @@
-name: Publish VPS image
+name: Deploy site with Coolify
 
 on:
   workflow_run:
@@ -7,14 +7,13 @@ on:
 
 permissions:
   contents: read
-  packages: write
 
 concurrency:
-  group: publish-vps-image-${{ github.event.workflow_run.head_sha }}
+  group: deploy-site-gravelines
   cancel-in-progress: false
 
 jobs:
-  publish:
+  deploy:
     if: >-
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push' &&
@@ -29,32 +28,7 @@ jobs:
         env:
           TESTED_SHA: ${{ github.event.workflow_run.head_sha }}
         run: test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$TESTED_SHA"
-      - name: Set image name
-        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
-      - uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Build tested commit
-        run: docker build -t "$IMAGE:${{ github.event.workflow_run.head_sha }}" .
-      - name: Smoke test production image
-        run: |
-          set -eu
-          docker run -d --name site-smoke -p 127.0.0.1:3002:3000 "$IMAGE:${{ github.event.workflow_run.head_sha }}"
-          trap 'docker logs site-smoke; docker rm -f site-smoke' EXIT
-          for i in $(seq 1 30); do
-            if curl -fsS http://127.0.0.1:3002/docs | grep -q '<html'; then exit 0; fi
-            sleep 2
-          done
-          exit 1
-      - name: Publish commit-addressed image
-        run: docker push "$IMAGE:${{ github.event.workflow_run.head_sha }}"
-      - name: Verify main before deploying
-        env:
-          TESTED_SHA: ${{ github.event.workflow_run.head_sha }}
-        run: test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$TESTED_SHA"
-      - name: Deploy tested image with Coolify
+      - name: Build and deploy tested commit with Coolify
         env:
           COOLIFY_URL: ${{ vars.COOLIFY_URL }}
           COOLIFY_APP_UUID: ${{ vars.COOLIFY_APP_UUID }}

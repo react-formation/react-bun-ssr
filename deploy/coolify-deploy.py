@@ -1,4 +1,4 @@
-"""Deploy the tested, immutable GHCR image through Coolify and wait for its result."""
+"""Build and deploy the exact tested Git commit through Coolify."""
 import json
 import os
 import sys
@@ -28,7 +28,7 @@ def api(path, method='GET', payload=None):
             message = 'Non-JSON response from ' + error.headers.get('Server', 'server')
         raise RuntimeError(f'Coolify {method} {path}: HTTP {error.code}: {message}') from None
 
-api('applications/' + application, 'PATCH', {'docker_registry_image_tag': tag})
+api('applications/' + application, 'PATCH', {'git_commit_sha': tag})
 result = api('deploy', 'POST', {'uuid': application})
 deployment = result['deployments'][0]['deployment_uuid']
 print('Coolify deployment queued:', deployment, flush=True)
@@ -37,10 +37,11 @@ for _ in range(90):
     state = api('deployments/' + deployment)['status']
     if state == 'finished':
         app = api('applications/' + application)
-        if app['docker_registry_image_tag'] != tag or app['status'] != 'running:healthy':
-            raise SystemExit('Coolify completed without the expected healthy image')
-        print('Tested image is healthy on Gravelines:', tag)
-        break
+        if app['git_commit_sha'] != tag:
+            raise SystemExit('Coolify commit changed during deployment')
+        if app['status'] == 'running:healthy':
+            print('Tested commit is healthy on Gravelines:', tag)
+            break
     if state in ('failed', 'cancelled', 'canceled'):
         raise SystemExit('Coolify deployment ' + state + ': ' + deployment)
 else:

@@ -4,6 +4,7 @@ import os
 import sys
 import time
 import urllib.request
+import urllib.error
 
 base = os.environ['COOLIFY_URL'].rstrip('/') + '/api/v1/'
 token = os.environ['COOLIFY_TOKEN']
@@ -14,10 +15,18 @@ if len(tag) != 40 or any(c not in '0123456789abcdef' for c in tag):
 
 def api(path, method='GET', payload=None):
     request = urllib.request.Request(base + path, method=method,
-        headers={'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json'},
+        headers={'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json',
+                 'Accept': 'application/json', 'User-Agent': 'Coolify-Deployment/1.0'},
         data=json.dumps(payload).encode() if payload is not None else None)
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return json.load(response)
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            return json.load(response)
+    except urllib.error.HTTPError as error:
+        try:
+            message = json.load(error).get('message', 'API request rejected')
+        except (ValueError, AttributeError):
+            message = 'Non-JSON response from ' + error.headers.get('Server', 'server')
+        raise RuntimeError(f'Coolify {method} {path}: HTTP {error.code}: {message}') from None
 
 api('applications/' + application, 'PATCH', {'docker_registry_image_tag': tag})
 result = api('deploy', 'POST', {'uuid': application})

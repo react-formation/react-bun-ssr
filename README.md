@@ -164,8 +164,21 @@ export const action: Action = async (ctx) => {
 
 SSR is the default model. HTML responses stream, deferred loader data is supported, and soft client transitions are handled through `Link` and `useRouter`. The docs site in this repository uses the same routing, rendering, markdown, and transition model that framework users get.
 
+RBSSR owns the outer `<html>`, `<head>`, and `<body>` elements. Set the document language with a typed `documentLang` export in a root, layout, page, or server companion:
+
+```ts
+// app/root.server.ts
+import type { DocumentLangFn } from "react-bun-ssr/route";
+
+export const documentLang: DocumentLangFn = ({ url }) =>
+  url.pathname.split("/")[1] === "fr" ? "fr" : "en";
+```
+
+The callback receives the request URL, params, matched page loader data, and error. The deepest nonblank root/layout/page result wins; English remains the default. RBSSR escapes the value in SSR and keeps it synchronized through hydration, soft navigation, and browser history. Locale selection stays in application code.
+
 Read more:
 
+- https://react-bun-ssr.dev/docs/rendering/head-meta
 - https://react-bun-ssr.dev/docs/rendering/streaming-deferred
 - https://react-bun-ssr.dev/docs/routing/navigation
 

@@ -336,6 +336,7 @@ async function renderTransitionInitial(
   }
 
   await replaceManagedHead(chunk.head);
+  document.documentElement.lang = revivedPayload.documentLang ?? "en";
   state.root.render(tree);
   announceRouteChange();
 
@@ -666,6 +667,7 @@ export function hydrateInitialRoute(routeId: string): void {
     throw new Error("Failed to create initial app tree.");
   }
 
+  document.documentElement.lang = payload.documentLang ?? "en";
   const root = hydrateRoot(container, appTree);
   clientRuntimeSingleton.runtimeState = {
     root,

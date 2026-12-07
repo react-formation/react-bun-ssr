@@ -121,6 +121,10 @@ const SYMBOL_DETAILS: Record<
     description: "Serialized payload token used internally to revive deferred values during hydration.",
     links: [{ label: "Streaming and Deferred", href: "/docs/rendering/streaming-deferred" }],
   },
+  DocumentLangFn: {
+    description: "Synchronous server-side documentLang callback receiving URL, params, loader data and error. The deepest nonblank root/layout/page value sets html lang; defaults to en and follows client navigation.",
+    links: [{ label: "Document language", href: "/docs/rendering/head-meta" }],
+  },
   defineConfig: {
     description: "Helper for authoring typed `rbssr.config.ts` configuration.",
     links: [{ label: "Configuration", href: "/docs/deployment/configuration" }],

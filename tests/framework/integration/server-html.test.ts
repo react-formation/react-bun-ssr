@@ -25,6 +25,78 @@ function createDevAssets(routeIds: string[]) {
 }
 
 describe("server HTML request contracts", () => {
+  it("keeps document language request-scoped in HTML and transition payloads", async () => {
+    const root = await createFixtureApp(tempDirs, {
+      "app/root.tsx": `
+        import { Outlet } from "react-bun-ssr/route";
+        export function documentLang({ url }) {
+          const locale = url.pathname.split("/")[1];
+          return locale === "fr" || locale === "en" ? locale : undefined;
+        }
+        export default function Root(){ return <main><Outlet /></main>; }
+        export function NotFound(){ return <h1>missing</h1>; }
+        export function CatchBoundary(){ return <h1>caught</h1>; }
+        export function ErrorBoundary(){ return <h1>error</h1>; }
+      `,
+      "app/routes/[locale].tsx": `
+        import { useLoaderData } from "react-bun-ssr/route";
+        export default function Page(){
+          const data = useLoaderData<{ language: string }>();
+          return <h1>{data.language === "fr" ? "Bonjour" : "Hello"}</h1>;
+        }
+      `,
+      "app/routes/[locale].server.ts": `
+        import type { DocumentLangFn, Loader } from "react-bun-ssr/route";
+        export const loader: Loader = async ({ params }) => {
+          await Bun.sleep(params.locale === "fr" ? 10 : 1);
+          return { language: params.locale };
+        };
+        export const documentLang: DocumentLangFn = ({ data }) =>
+          (data as { language: string }).language;
+      `,
+      "app/routes/default.tsx": `export default function Page(){ return <h1>default</h1>; }`,
+      "app/routes/[locale]/caught.tsx": `
+        import { routeError } from "react-bun-ssr/route";
+        export function loader(){ throw routeError(403); }
+        export default function Page(){ return null; }
+      `,
+      "app/routes/[locale]/error.tsx": `
+        export function loader(){ throw new Error("locale failure"); }
+        export default function Page(){ return null; }
+      `,
+    }, "rbssr-document-language");
+    const server = createServer({ appDir: path.join(root, "app"), mode: "development" });
+
+    await Promise.all(Array.from({ length: 12 }, async (_, index) => {
+      const locale = index % 2 === 0 ? "fr" : "en";
+      const response = await server.fetch(new Request(`http://localhost/${locale}`));
+      expect(response.status).toBe(200);
+      const html = await response.text();
+      expect(html).toContain(`<html lang="${locale}">`);
+      expect(html).toContain(locale === "fr" ? "Bonjour" : "Hello");
+      expect(html).toContain(`"documentLang":"${locale}"`);
+
+      const transition = await server.fetch(new Request(`http://localhost/__rbssr/transition?to=/${locale}`));
+      const initial = JSON.parse((await transition.text()).split("\n")[0]!);
+      expect(initial.payload.documentLang).toBe(locale);
+    }));
+
+    for (const [pathname, status, language] of [
+      ["/default", 200, "en"],
+      ["/fr/caught", 403, "fr"],
+      ["/fr/error", 500, "fr"],
+      ["/fr/missing", 404, "fr"],
+    ] as const) {
+      const response = await server.fetch(new Request(`http://localhost${pathname}`));
+      expect(response.status).toBe(status);
+      expect(await response.text()).toContain(`<html lang="${language}">`);
+      const transition = await server.fetch(new Request(`http://localhost/__rbssr/transition?to=${pathname}`));
+      const initial = JSON.parse((await transition.text()).split("\n")[0]!);
+      expect(initial.status).toBe(status);
+      expect(initial.payload.documentLang).toBe(language);
+    }
+  });
+
   it("supports object, primitive, and null loader results plus cookies, locals, and HEAD", async () => {
     const runtimeImport = "react-bun-ssr/route";
     const root = await createFixtureApp(tempDirs, {

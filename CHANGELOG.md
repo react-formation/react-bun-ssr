@@ -4,6 +4,21 @@ All notable changes to `react-bun-ssr` are documented in this file.
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-07
+
+### Fixed
+
+- Replaced the hardcoded English document language with request-scoped language metadata in both SSR rendering paths. Hydration, soft navigation, and browser history now use the same resolved language without sharing state across concurrent requests. Unconfigured applications retain the English default, and attribute values are safely escaped.
+
+### Added
+
+- Added the synchronous `documentLang` export for root, layout, and page modules and their server companions, with the public `DocumentLangFn` type available from `react-bun-ssr` and `react-bun-ssr/route`. Callbacks receive URL, params, matched page loader data, and error context; the deepest nonblank value wins. Applications own locale selection.
+
+### Docs and tests
+
+- Added EN/FR API examples to the rendering guide, README, and `llms.txt`; documented server-companion support and corrected document ownership in the hydration guide. Regenerated API docs, docs manifest, and search index.
+- Added regression coverage for both SSR paths, attribute escaping, concurrent requests, language inheritance and defaults, error/not-found documents, hydration, soft navigation, and browser history.
+
 ## [0.5.0] - 2026-12-04
 
 ### Added

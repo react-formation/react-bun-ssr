@@ -1,6 +1,42 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("Framework transitions", () => {
+  test("preserves SSR language during hydration and updates it on soft navigation and history", async ({ page, request }) => {
+    const errors: string[] = [];
+    page.on("pageerror", error => errors.push(error.message));
+    page.on("console", message => {
+      if (message.type() === "error") errors.push(message.text());
+    });
+    for (const language of ["fr", "en"]) {
+      const response = await request.get(`/framework-test/language/${language}`);
+      expect(response.ok()).toBe(true);
+      expect(await response.text()).toContain(`<html lang="${language}">`);
+    }
+
+    await page.goto("/framework-test/language/fr");
+    await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+    await expect(page.getByRole("heading", { name: "Bonjour" })).toBeVisible();
+    await page.getByRole("button", { name: "Hydrated 0" }).click();
+    await expect(page.getByRole("button", { name: "Hydrated 1" })).toBeVisible();
+    await page.evaluate(() => { (window as typeof window & { languageProbe?: boolean }).languageProbe = true; });
+
+    await page.getByRole("link", { name: "English", exact: true }).click();
+    await expect(page).toHaveURL(/\/language\/en$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.getByRole("heading", { name: "Hello", exact: true })).toBeVisible();
+    await page.goBack();
+    await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+    await page.goForward();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await page.getByRole("link", { name: "Français", exact: true }).click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+    await page.getByRole("link", { name: "Default language", exact: true }).click();
+    await expect(page).toHaveURL(/\/language\/default$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    expect(await page.evaluate(() => (window as typeof window & { languageProbe?: boolean }).languageProbe)).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
   test("restores route content on back/forward navigation", async ({ page }) => {
     await page.goto("/framework-test");
 

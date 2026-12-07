@@ -8,6 +8,15 @@ Action model (React 19)
 - Put server mutation logic in `*.server.ts` / `*.server.tsx` companion files as `export const action: Action`.
 - `useRouteAction` is still supported for backward compatibility.
 
+Document language
+- RBSSR owns the outer `<html>`, `<head>`, and `<body>`; root components render inside `#rbssr-root`.
+- Export a synchronous `documentLang: DocumentLangFn` from a root, layout, page, or `*.server.ts(x)` companion. Import the type from `react-bun-ssr/route` or `react-bun-ssr`.
+- The callback receives `{ url, params, data, error }`; `data` is the matched page's loader data and may be null on errors or missing pages.
+- Example in `app/root.server.ts`: `export const documentLang: DocumentLangFn = ({ url }) => url.pathname.split("/")[1] === "fr" ? "fr" : "en";` (with the type import above).
+- The deepest nonblank result in root -> layouts -> page order wins. Undefined/blank results inherit; surrounding whitespace is trimmed; the default is `en`.
+- RBSSR resolves language per request, safely escapes the HTML attribute, transports the value to hydration, and updates `document.documentElement.lang` on soft navigation and browser history.
+- Applications select and validate language tags; RBSSR does not detect locales or translate content. Use settled request data and keep Bun-only logic in server companions.
+
 Primary docs
 - Docs home: https://react-bun-ssr.dev/docs
 - Quick start: https://react-bun-ssr.dev/docs/start/quick-start

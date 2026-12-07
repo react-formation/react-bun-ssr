@@ -37,6 +37,24 @@ const modules: RouteModuleBundle = {
 };
 
 describe("document and head contracts", () => {
+  it.each([undefined, "en", "fr", 'fr\" data-injected=\"yes<&'])(
+    "escapes document language consistently in both renderers (%s)", async documentLang => {
+      const payload = { ...basePayload, documentLang };
+      const options = { payload, assets: { css: [] }, routerSnapshot: { pages: [], assets: {} } };
+      const html = renderDocument({ ...options, appMarkup: "<main>ok</main>", headMarkup: "" });
+      const streamedHtml = await new Response(await renderDocumentStream({
+        ...options,
+        appTree: createElement("main", null, "ok"),
+        headElements: [],
+      })).text();
+      const expected = `<html lang="${Bun.escapeHTML(documentLang ?? "en")}">`;
+      expect(html).toContain(expected);
+      expect(streamedHtml).toContain(expected);
+      expect(html).not.toContain('lang="fr" data-injected=');
+      expect(streamedHtml).not.toContain('lang="fr" data-injected=');
+    },
+  );
+
   it("orders head elements root -> layouts -> route, normalizes title children, and keeps only the deepest title", () => {
     const markup = renderToStaticMarkup(
       createElement("div", null, collectHeadElements(modules, basePayload)),

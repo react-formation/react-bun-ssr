@@ -20,11 +20,9 @@ import { Outlet } from "react-bun-ssr/route";
 
 export default function RootLayout() {
   return (
-    <html lang="en">
-      <body>
-        <Outlet />
-      </body>
-    </html>
+    <main>
+      <Outlet />
+    </main>
   );
 }
 ```
@@ -44,6 +42,8 @@ export default function TaskPage() {
 ```
 
 ## What is rendered into the document
+
+RBSSR owns `<html>`, `<head>`, and `<body>`; your root component renders inside `#rbssr-root`. Use the typed [`documentLang` callback](/docs/rendering/head-meta) to set the outer document language from request data. It defaults to English, is included in SSR, and remains synchronized during hydration and client navigation.
 
 - managed `<head>` output
 - route HTML under `#rbssr-root`

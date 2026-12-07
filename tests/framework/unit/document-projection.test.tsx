@@ -42,6 +42,41 @@ function renderHeadElements(projection: ReturnType<typeof projectRouteDocument>)
 }
 
 describe("document projection", () => {
+  it("resolves language once from request data with deepest nonblank metadata winning", () => {
+    const calls: string[] = [];
+    const languageModules: RouteModuleBundle = {
+      root: {
+        default: () => null,
+        documentLang: ({ url }) => { calls.push("root"); return url.hostname === "localhost" ? "fr" : "en"; },
+      },
+      layouts: [{ default: () => null, documentLang: () => { calls.push("layout"); return "fr-CA"; } }],
+      route: {
+        default: () => null,
+        documentLang: ({ data, params, error }) => {
+          calls.push("route");
+          expect(params).toEqual({ locale: "en" });
+          expect(error).toBeUndefined();
+          return (data as { language?: string }).language;
+        },
+      },
+    };
+    const project = (language?: string) => projectRouteDocument({
+      modules: languageModules,
+      routeId: "locale",
+      params: { locale: "en" },
+      url: "http://localhost/en",
+      loaderDataForRender: { language },
+      loaderDataForClient: { language: "different-client-data" },
+      assets: { css: [] },
+    });
+    const projection = project(" en ");
+    expect(calls).toEqual(["root", "layout", "route"]);
+    expect(projection.renderPayload.documentLang).toBe("en");
+    expect(projection.clientPayload.documentLang).toBe("en");
+    expect(project().clientPayload.documentLang).toBe("fr-CA");
+    expect(project("  ").clientPayload.documentLang).toBe("fr-CA");
+  });
+
   it("separates render and client payload data while projecting head from render data", () => {
     const renderData = { stage: "render" };
     const clientData = {
@@ -68,12 +103,14 @@ describe("document projection", () => {
     expect(projection.renderPayload).toEqual({
       routeId: "docs__guide",
       loaderData: renderData,
+      documentLang: "en",
       params: { slug: "guide" },
       url: "http://localhost/docs/guide",
     });
     expect(projection.clientPayload).toEqual({
       routeId: "docs__guide",
       loaderData: clientData,
+      documentLang: "en",
       params: { slug: "guide" },
       url: "http://localhost/docs/guide",
     });

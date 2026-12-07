@@ -821,6 +821,11 @@
       },
       {
         "depth": 2,
+        "id": "document-language",
+        "text": "Document language"
+      },
+      {
+        "depth": 2,
         "id": "rules",
         "text": "Rules"
       },
@@ -1538,6 +1543,11 @@
       },
       {
         "depth": 2,
+        "id": "documentlangfn",
+        "text": "DocumentLangFn"
+      },
+      {
+        "depth": 2,
         "id": "frameworkconfig",
         "text": "FrameworkConfig"
       },
@@ -1802,6 +1812,11 @@
         "depth": 2,
         "id": "deferredtoken",
         "text": "DeferredToken"
+      },
+      {
+        "depth": 2,
+        "id": "documentlangfn",
+        "text": "DocumentLangFn"
       },
       {
         "depth": 2,

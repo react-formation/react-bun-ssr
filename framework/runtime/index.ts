@@ -7,6 +7,7 @@ import type {
   BuildRouteAsset as RuntimeBuildRouteAsset,
   DeferredLoaderResult as RuntimeDeferredLoaderResult,
   DeferredToken as RuntimeDeferredToken,
+  DocumentLangFn as RuntimeDocumentLangFn,
   FrameworkConfig as RuntimeFrameworkConfig,
   Loader as RuntimeLoader,
   LoaderContext as RuntimeLoaderContext,
@@ -35,6 +36,7 @@ export type BuildManifest = RuntimeBuildManifest;
 export type BuildRouteAsset = RuntimeBuildRouteAsset;
 export type DeferredLoaderResult = RuntimeDeferredLoaderResult;
 export type DeferredToken = RuntimeDeferredToken;
+export type DocumentLangFn = RuntimeDocumentLangFn;
 export type FrameworkConfig = RuntimeFrameworkConfig;
 export type Loader = RuntimeLoader<AppRouteLocals>;
 export type LoaderContext = RuntimeLoaderContext<AppRouteLocals>;

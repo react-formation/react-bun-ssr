@@ -53,7 +53,7 @@ Supported patterns:
 - `app/routes/**/_middleware.server.ts` for nested middleware
 - `app/routes/api/**.server.ts` for API handlers
 
-Server companions can export only server lifecycle symbols (`loader`, `action`, `middleware`, `head`, `meta`, `onError`, `onCatch`). The base module stays client-safe and owns the component export.
+Server companions can export only server lifecycle symbols (`loader`, `action`, `middleware`, `head`, `meta`, `documentLang`, `onError`, `onCatch`). The base module stays client-safe and owns the component export. See [Document language](/docs/rendering/head-meta) for a request-scoped EN/FR example.
 
 If both the base route module and its companion export the same server symbol, startup/build fails with a clear duplicate-export error.
 

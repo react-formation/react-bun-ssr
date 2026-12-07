@@ -322,7 +322,7 @@ function HtmlDocument(options: {
   });
 
   return (
-    <html lang="en">
+    <html lang={options.payload.documentLang ?? "en"}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -413,7 +413,7 @@ export function renderDocument(options: {
   const deferredBootstrapScript = `<script>${documentState.deferredBootstrapScript}</script>`;
 
   return `<!doctype html>
-<html lang="en">
+<html lang="${Bun.escapeHTML(options.payload.documentLang ?? "en")}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

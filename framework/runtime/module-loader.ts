@@ -42,6 +42,7 @@ const ROUTE_SERVER_EXPORT_KEYS = new Set([
   "middleware",
   "head",
   "meta",
+  "documentLang",
   "onError",
   "onCatch",
 ]);

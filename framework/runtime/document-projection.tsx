@@ -36,6 +36,20 @@ export function projectRouteDocument(options: {
     url: options.url,
     ...(options.error === undefined ? {} : { error: options.error }),
   };
+  let documentLang = "en";
+  const context = {
+    data: renderPayload.loaderData,
+    params: renderPayload.params,
+    url: new URL(renderPayload.url),
+    error: renderPayload.error,
+  };
+  for (const module of [options.modules.root, ...options.modules.layouts, options.modules.route]) {
+    const language = module.documentLang?.(context);
+    if (typeof language === "string" && language.trim().length > 0) {
+      documentLang = language.trim();
+    }
+  }
+  renderPayload.documentLang = documentLang;
   const clientPayload: RenderPayload = {
     ...renderPayload,
     loaderData: options.loaderDataForClient,

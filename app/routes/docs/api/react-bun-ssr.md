@@ -193,6 +193,17 @@ export type DeferredToken = RuntimeDeferredToken;
 defineConfig(config: FrameworkConfig): FrameworkConfig
 ```
 
+## DocumentLangFn
+
+- Kind: type
+- Source: `framework/runtime/index.ts`
+- Description: Synchronous server-side documentLang callback receiving URL, params, loader data and error. The deepest nonblank root/layout/page value sets html lang; defaults to en and follows client navigation.
+- Learn more: [Document language](/docs/rendering/head-meta)
+
+```ts
+export type DocumentLangFn = RuntimeDocumentLangFn;
+```
+
 ## FrameworkConfig
 
 - Kind: type

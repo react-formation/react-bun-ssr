@@ -5,6 +5,7 @@ import type {
   ActionResult as RuntimeActionResult,
   DeferredLoaderResult as RuntimeDeferredLoaderResult,
   DeferredToken as RuntimeDeferredToken,
+  DocumentLangFn as RuntimeDocumentLangFn,
   Loader as RuntimeLoader,
   LoaderContext as RuntimeLoaderContext,
   LoaderResult as RuntimeLoaderResult,
@@ -27,6 +28,7 @@ export type ActionContext = RuntimeActionContext<AppRouteLocals>;
 export type ActionResult = RuntimeActionResult;
 export type DeferredLoaderResult = RuntimeDeferredLoaderResult;
 export type DeferredToken = RuntimeDeferredToken;
+export type DocumentLangFn = RuntimeDocumentLangFn;
 export type Loader = RuntimeLoader<AppRouteLocals>;
 export type LoaderContext = RuntimeLoaderContext<AppRouteLocals>;
 export type LoaderResult = RuntimeLoaderResult;

@@ -33,6 +33,44 @@ export function meta() {
 
 Accessible client transitions rely on unique route titles. Search engines and social previews do too.
 
+## Document language
+
+Export a synchronous `documentLang` callback from `app/root.tsx`, a layout, a page, or its `*.server.ts(x)` companion to set the framework-owned outer `<html lang>` attribute. The callback receives the same request-scoped context as `head`: `url`, `params`, `data` (the matched page's loader data), and `error`.
+
+For example, an application that serves French under `/fr` and English under `/en` can select its language in the root server companion:
+
+```ts
+// app/root.server.ts
+import type { DocumentLangFn } from "react-bun-ssr/route";
+
+export const documentLang: DocumentLangFn = ({ url }) => {
+  const locale = url.pathname.split("/")[1];
+  return locale === "fr" ? "fr" : "en";
+};
+```
+
+Requests to `/fr` now contain `<html lang="fr">` in the initial HTML; `/en` produces `<html lang="en">`. RBSSR transports that resolved value to hydration and updates `document.documentElement.lang` when a soft navigation or history navigation commits. The callback runs on the server, not again during hydration. Keep Bun-only imports in the server companion.
+
+Applications can also select language in their loader using request cookies or middleware locals, then return it as loader data:
+
+```ts
+// app/routes/account.server.ts
+import type { DocumentLangFn, Loader } from "react-bun-ssr/route";
+
+export const loader: Loader = ({ cookies }) => ({
+  language: cookies.get("language") === "fr" ? "fr" : "en",
+});
+
+export const documentLang: DocumentLangFn = ({ data }) =>
+  (data as { language?: string } | null)?.language;
+```
+
+- Resolution follows root → outer layouts → inner layouts → page; the deepest nonblank result wins.
+- `undefined` or a blank string inherits the preceding value. Surrounding whitespace is trimmed. With no configured value, the language is `en`, including after navigation from a French page.
+- Use a valid language tag such as `fr`, `en`, or `fr-CA`. Applications own locale selection and language-tag validity; RBSSR performs no locale detection or translation.
+- Select language from data available before rendering, rather than a deferred promise. Loader data can be `null` when rendering errors or missing pages; URL-based root selection also works for unmatched URLs.
+- Values stay isolated to each request and are escaped as HTML attributes. Do not render another `<html>` or `<body>` inside your root component, and do not mutate a shared module variable to select a request's language.
+
 ## Rules
 
 - `<title>` should resolve to a single string value.
@@ -41,6 +79,7 @@ Accessible client transitions rely on unique route titles. Search engines and so
 
 ## Related APIs
 
+- [`DocumentLangFn`](/docs/api/react-bun-ssr-route)
 - [`RouteModule`](/docs/api/react-bun-ssr-route)
 - [`useRouter`](/docs/api/react-bun-ssr-route)
 

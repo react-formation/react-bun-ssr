@@ -213,6 +213,17 @@ export type DeferredLoaderResult = RuntimeDeferredLoaderResult;
 export type DeferredToken = RuntimeDeferredToken;
 ```
 
+## DocumentLangFn
+
+- Kind: type
+- Source: `framework/runtime/route-api.ts`
+- Description: Synchronous server-side documentLang callback receiving URL, params, loader data and error. The deepest nonblank root/layout/page value sets html lang; defaults to en and follows client navigation.
+- Learn more: [Document language](/docs/rendering/head-meta)
+
+```ts
+export type DocumentLangFn = RuntimeDocumentLangFn;
+```
+
 ## isRouteErrorResponse
 
 - Kind: function

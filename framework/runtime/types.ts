@@ -86,6 +86,9 @@ export type HeadFn = (ctx: {
   error?: unknown;
 }) => ReactNode;
 
+/** Resolves the document language on the server from the current route's request data. */
+export type DocumentLangFn = (ctx: Parameters<HeadFn>[0]) => string | undefined;
+
 export type MetaFn = (ctx: {
   data: unknown;
   params: Params;
@@ -127,6 +130,7 @@ export interface RouteModule {
   middleware?: Middleware | Middleware[];
   head?: HeadFn;
   meta?: MetaValue;
+  documentLang?: DocumentLangFn;
   ErrorComponent?: ComponentType<{ error: unknown; reset: () => void }>;
   CatchBoundary?: ComponentType<{ error: RouteErrorResponse; reset: () => void }>;
   onError?: (ctx: RouteErrorContext) => void | Promise<void>;
@@ -246,6 +250,7 @@ export interface RenderPayload {
   loaderData: unknown;
   params: Params;
   url: string;
+  documentLang?: string;
   error?: unknown;
 }
 

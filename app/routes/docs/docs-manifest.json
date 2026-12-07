@@ -825,6 +825,11 @@
         "text": "Document language"
       },
       {
+        "depth": 3,
+        "id": "example-with-i18next",
+        "text": "Example with i18next"
+      },
+      {
         "depth": 2,
         "id": "rules",
         "text": "Rules"

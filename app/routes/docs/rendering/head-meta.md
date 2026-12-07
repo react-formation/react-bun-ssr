@@ -71,6 +71,57 @@ export const documentLang: DocumentLangFn = ({ data }) =>
 - Select language from data available before rendering, rather than a deferred promise. Loader data can be `null` when rendering errors or missing pages; URL-based root selection also works for unmatched URLs.
 - Values stay isolated to each request and are escaped as HTML attributes. Do not render another `<html>` or `<body>` inside your root component, and do not mutate a shared module variable to select a request's language.
 
+### Example with i18next
+
+Install i18next in your application with `bun add i18next`. Create an instance inside the loader, wait for initialization, and return its `resolvedLanguage` with the translated content. This keeps simultaneous French and English requests isolated. See the [i18next API](https://www.i18next.com/overview/api) for instance creation and language resolution.
+
+```ts
+// app/routes/[locale].server.ts
+import { createInstance } from "i18next";
+import type { DocumentLangFn, Loader } from "react-bun-ssr/route";
+
+export const loader: Loader = async ({ params }) => {
+  const i18n = createInstance();
+  await i18n.init({
+    lng: params.locale === "fr" ? "fr" : "en",
+    fallbackLng: "en",
+    supportedLngs: ["en", "fr"],
+    resources: {
+      en: { translation: { greeting: "Hello" } },
+      fr: { translation: { greeting: "Bonjour" } },
+    },
+  });
+
+  return {
+    language: i18n.resolvedLanguage ?? "en",
+    greeting: i18n.t("greeting"),
+  };
+};
+
+export const documentLang: DocumentLangFn = ({ data }) =>
+  (data as { language?: string } | null)?.language;
+```
+
+```tsx
+// app/routes/[locale].tsx
+import { Link, useLoaderData } from "react-bun-ssr/route";
+
+export default function LocalizedPage() {
+  const { greeting } = useLoaderData<{ language: string; greeting: string }>();
+  return (
+    <main>
+      <h1>{greeting}</h1>
+      <nav aria-label="Language">
+        <Link to="/fr" lang="fr">Français</Link>{" "}
+        <Link to="/en" lang="en">English</Link>
+      </nav>
+    </main>
+  );
+}
+```
+
+With a root that renders `<Outlet />`, `/fr` serves `<html lang="fr">` and `Bonjour`, while `/en` serves `<html lang="en">` and `Hello`. The translated strings and resolved language travel together in the loader payload, so hydration reuses the server's values and `Link` navigation updates content and document language together. i18next stays in the server companion; the browser renders the serialized strings. Avoid calling `changeLanguage()` on a shared server singleton for each request. Keep the URL-based root callback above if localized error and unmatched-page documents also need their language when loader data is absent.
+
 ## Rules
 
 - `<title>` should resolve to a single string value.

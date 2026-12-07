@@ -16,6 +16,7 @@ Document language
 - The deepest nonblank result in root -> layouts -> page order wins. Undefined/blank results inherit; surrounding whitespace is trimmed; the default is `en`.
 - RBSSR resolves language per request, safely escapes the HTML attribute, transports the value to hydration, and updates `document.documentElement.lang` on soft navigation and browser history.
 - Applications select and validate language tags; RBSSR does not detect locales or translate content. Use settled request data and keep Bun-only logic in server companions.
+- The Head and Meta guide includes an i18next EN/FR example: create an instance per loader request, await init, return `resolvedLanguage` and translated strings, and read the serialized language in `documentLang`.
 
 Primary docs
 - Docs home: https://react-bun-ssr.dev/docs

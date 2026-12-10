@@ -831,6 +831,11 @@
       },
       {
         "depth": 2,
+        "id": "json-ld-structured-data",
+        "text": "JSON-LD structured data"
+      },
+      {
+        "depth": 2,
         "id": "rules",
         "text": "Rules"
       },

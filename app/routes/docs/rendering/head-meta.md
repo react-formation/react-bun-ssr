@@ -122,6 +122,25 @@ export default function LocalizedPage() {
 
 With a root that renders `<Outlet />`, `/fr` serves `<html lang="fr">` and `Bonjour`, while `/en` serves `<html lang="en">` and `Hello`. The translated strings and resolved language travel together in the loader payload, so hydration reuses the server's values and `Link` navigation updates content and document language together. i18next stays in the server companion; the browser renders the serialized strings. Avoid calling `changeLanguage()` on a shared server singleton for each request. Keep the URL-based root callback above if localized error and unmatched-page documents also need their language when loader data is absent.
 
+## JSON-LD structured data
+
+Return JSON-LD from `head` as a script with a single serialized string child. RBSSR preserves that string while normalizing titles, in both string and streamed SSR. The same collected head output is used for soft transitions.
+
+```tsx
+export function head() {
+  const structured = {
+    "@context": "https://schema.org",
+    "@type": "CreativeWork",
+    name: "Task Tracker Guide",
+  };
+  const json = JSON.stringify(structured).replace(/</g, "\\u003c");
+
+  return <script type="application/ld+json">{json}</script>;
+}
+```
+
+Serialize objects with `JSON.stringify` and escape `<` as `\u003c` before embedding values that may contain untrusted text. This prevents a value containing `</script>` from closing the script element. JSON-LD is data, not executable JavaScript. An existing `dangerouslySetInnerHTML={{ __html: json }}` script using the same safely serialized string remains supported; never pass untrusted HTML directly.
+
 ## Rules
 
 - `<title>` should resolve to a single string value.

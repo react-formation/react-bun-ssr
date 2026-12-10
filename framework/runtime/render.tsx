@@ -126,7 +126,8 @@ function normalizeTitleChildren(node: ReactNode): ReactNode {
     return node;
   }
 
-  const nextChildren = Children.map(props.children, child => normalizeTitleChildren(child));
+  // Preserve scalar script/style text; Children.map would wrap it in an array.
+  const nextChildren = normalizeTitleChildren(props.children);
   return cloneElement(node, undefined, nextChildren);
 }
 

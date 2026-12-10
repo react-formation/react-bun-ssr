@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it, spyOn } from "bun:test";
 import { createElement, Fragment } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
@@ -37,6 +37,57 @@ const modules: RouteModuleBundle = {
 };
 
 describe("document and head contracts", () => {
+  it.each([false, true])("preserves JSON-LD script text in both renderers (raw HTML: %s)", async rawHtml => {
+    const structured = {
+      "@context": "https://schema.org",
+      "@type": "CreativeWork",
+      name: 'Édition "test" & </script><script>alert(1)</script>',
+    };
+    const json = JSON.stringify(structured).replace(/</g, "\\u003c");
+    const script = rawHtml
+      ? createElement("script", { type: "application/ld+json", dangerouslySetInnerHTML: { __html: json } })
+      : createElement("script", { type: "application/ld+json" }, json);
+    const jsonModules: RouteModuleBundle = {
+      root: {
+        default: () => null,
+        head: () => createElement(Fragment, null,
+          createElement(Fragment, null,
+            createElement("title", null, ["Structured", " ", "data"]),
+            script,
+          ),
+        ),
+      },
+      layouts: [],
+      route: { default: () => null },
+    };
+    const errors = spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const headElements = collectHeadElements(jsonModules, basePayload);
+      const options = { payload: basePayload, assets: { css: [] }, routerSnapshot: { pages: [], assets: {} } };
+      const html = renderDocument({
+        ...options,
+        appMarkup: "<main>ok</main>",
+        headMarkup: collectHeadMarkup(jsonModules, basePayload),
+      });
+      const streamedHtml = await new Response(await renderDocumentStream({
+        ...options,
+        appTree: createElement("main", null, "ok"),
+        headElements,
+      })).text();
+      for (const documentHtml of [html, streamedHtml]) {
+        const scripts = [...documentHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+        expect(scripts).toHaveLength(1);
+        expect(JSON.parse(scripts[0]![1]!)).toEqual(structured);
+        expect(scripts[0]![1]).not.toContain("<");
+        expect(documentHtml).toContain("<title>Structured data</title>");
+        expect(documentHtml).not.toContain("<script>alert(1)</script>");
+      }
+      expect(errors).not.toHaveBeenCalled();
+    } finally {
+      errors.mockRestore();
+    }
+  });
+
   it.each([undefined, "en", "fr", 'fr\" data-injected=\"yes<&'])(
     "escapes document language consistently in both renderers (%s)", async documentLang => {
       const payload = { ...basePayload, documentLang };

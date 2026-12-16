@@ -11,7 +11,10 @@ export function createServer(
   const resolvedConfig = resolveConfig(config);
   return createRequestExecutor({
     config: resolvedConfig,
-    runtimeOptions,
+    runtimeOptions: {
+      ...config.runtimeOptions,
+      ...runtimeOptions,
+    },
   });
 }
 

@@ -176,6 +176,8 @@ export interface FrameworkConfig {
   mode?: "development" | "production";
   serverBytecode?: boolean;
   headers?: ResponseHeaderRule[];
+  /** Runtime hooks that also need to work through `rbssr.config.ts` and the CLI. */
+  runtimeOptions?: Pick<ServerRuntimeOptions, "onRequest">;
 }
 
 export interface ResolvedConfig {
@@ -354,4 +356,32 @@ export interface ServerRuntimeOptions {
   subscribeReload?: (listener: (version: number) => void) => (() => void) | void;
   resolvePaths?: () => Partial<ResolvedConfig>;
   onBeforeRequest?: () => Promise<void>;
+  /**
+   * Optional observer wrapper for every framework request, including static and
+   * internal responses. `observation` contains bounded route/response metadata.
+   * Returning a Response may wrap the framework response (for example to observe
+   * stream completion); callback failures are ignored and `next` is idempotent.
+   */
+  onRequest?: (
+    request: Request,
+    next: () => Promise<Response>,
+    observation: ServerRequestObservation,
+  ) => Response | void | Promise<Response | void>;
+}
+
+export type ServerResponseKind =
+  | "static"
+  | "html"
+  | "api"
+  | "internal-dev"
+  | "internal-image"
+  | "internal-transition"
+  | "internal-action";
+
+/** Bounded framework metadata available after the request handler resolves. */
+export interface ServerRequestObservation {
+  routeId?: string;
+  responseKind?: ServerResponseKind;
+  status?: number;
+  errorClass?: "client_error" | "server_error";
 }

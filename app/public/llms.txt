@@ -26,6 +26,7 @@ Primary docs
 - Loaders: https://react-bun-ssr.dev/docs/data/loaders
 - Head and meta: https://react-bun-ssr.dev/docs/rendering/head-meta
 - Deployment on Bun: https://react-bun-ssr.dev/docs/deployment/bun-deployment
+- OpenTelemetry integration: https://react-bun-ssr.dev/docs/tooling/opentelemetry
 - API overview: https://react-bun-ssr.dev/docs/api/overview
 - Package API: https://react-bun-ssr.dev/docs/api/react-bun-ssr
 - Route API: https://react-bun-ssr.dev/docs/api/react-bun-ssr-route

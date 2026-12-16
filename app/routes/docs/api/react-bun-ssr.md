@@ -138,6 +138,20 @@ export type BuildManifest = RuntimeBuildManifest;
 export type BuildRouteAsset = RuntimeBuildRouteAsset;
 ```
 
+## ClientNavigationLifecycleEvent
+
+- Kind: type
+- Source: `framework/runtime/client-navigation-session.ts`
+
+```ts
+export type ClientNavigationLifecycleEvent =
+  | { phase: "start"; navigationId: number; routeId?: string }
+  | { phase: "complete"; navigationId: number; routeId?: string; status: number; kind: ClientNavigationResult["kind"]; redirected: boolean; prefetched: boolean; durationMs: number }
+  | { phase: "redirect"; navigationId: number; routeId?: string; status: number; redirectKind: "route" | "document"; durationMs: number }
+  | { phase: "abort"; navigationId: number; routeId?: string; durationMs: number }
+  | { phase: "error"; navigationId: number; routeId?: string; durationMs: number };
+```
+
 ## createServer
 
 - Kind: function
@@ -544,6 +558,66 @@ export interface RouterNavigateOptions {
 sanitizeRedirectTarget(value: string | null | undefined, fallback?: string): string
 ```
 
+## ServerRequestObservation
+
+- Kind: interface
+- Source: `framework/runtime/types.ts`
+
+```ts
+export interface ServerRequestObservation {
+  routeId?: string;
+  responseKind?: ServerResponseKind;
+  status?: number;
+  errorClass?: "client_error" | "server_error";
+}
+```
+
+## ServerResponseKind
+
+- Kind: type
+- Source: `framework/runtime/types.ts`
+
+```ts
+export type ServerResponseKind =
+  | "static"
+  | "html"
+  | "api"
+  | "internal-dev"
+  | "internal-image"
+  | "internal-transition"
+  | "internal-action";
+```
+
+## ServerRuntimeOptions
+
+- Kind: interface
+- Source: `framework/runtime/types.ts`
+
+```ts
+export interface ServerRuntimeOptions {
+  dev?: boolean;
+  buildManifest?: BuildManifest;
+  devAssets?: Record<string, BuildRouteAsset>;
+  getDevAssets?: () => Record<string, BuildRouteAsset>;
+  reloadVersion?: () => number;
+  routeManifestVersion?: () => number;
+  subscribeReload?: (listener: (version: number) => void) => (() => void) | void;
+  resolvePaths?: () => Partial<ResolvedConfig>;
+  onBeforeRequest?: () => Promise<void>;
+  /**
+   * Optional observer wrapper for every framework request, including static and
+   * internal responses. `observation` contains bounded route/response metadata.
+   * Returning a Response may wrap the framework response (for example to observe
+   * stream completion); callback failures are ignored and `next` is idempotent.
+   */
+  onRequest?: (
+    request: Request,
+    next: () => Promise<Response>,
+    observation: ServerRequestObservation,
+  ) => Response | void | Promise<Response | void>;
+}
+```
+
 ## startHttpServer
 
 - Kind: function
@@ -553,6 +627,15 @@ sanitizeRedirectTarget(value: string | null | undefined, fallback?: string): str
 
 ```ts
 startHttpServer(options: { config: FrameworkConfig; runtimeOptions?: ServerRuntimeOptions | undefined; }): void
+```
+
+## subscribeToNavigationLifecycle
+
+- Kind: function
+- Source: `framework/runtime/client-runtime.tsx`
+
+```ts
+subscribeToNavigationLifecycle(listener: (event: ClientNavigationLifecycleEvent) => void): () => void
 ```
 
 ## useLoaderData

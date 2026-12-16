@@ -55,6 +55,8 @@ import type {
   RouteManifest,
   RouteModule,
   RouteModuleBundle,
+  ServerRequestObservation,
+  ServerResponseKind,
   ServerRuntimeOptions,
   TransitionChunk,
   TransitionDeferredChunk,
@@ -105,14 +107,7 @@ export interface RequestExecutorDeps {
   }): Promise<ReadableStream<Uint8Array>>;
 }
 
-type ResponseKind =
-  | "static"
-  | "html"
-  | "api"
-  | "internal-dev"
-  | "internal-image"
-  | "internal-transition"
-  | "internal-action";
+type ResponseKind = ServerResponseKind;
 
 const HASHED_CLIENT_CHUNK_RE = /^\/client\/.+-[A-Za-z0-9]{6,}\.(?:js|css)$/;
 const STATIC_IMMUTABLE_CACHE = "public, max-age=31536000, immutable";
@@ -124,6 +119,12 @@ function toRedirectResponse(location: string, status = 302): Response {
 
 function isResponse(value: unknown): value is Response {
   return value instanceof Response;
+}
+
+function classifyResponseError(status: number): "client_error" | "server_error" | undefined {
+  if (status >= 500) return "server_error";
+  if (status >= 400) return "client_error";
+  return undefined;
 }
 
 function resolveThrownRedirect(error: unknown): Response | null {
@@ -690,7 +691,7 @@ export function createRequestExecutor(options: {
     ...options.deps,
   };
 
-  const fetchHandler = async (request: Request): Promise<Response> => {
+  const fetchHandler = async (request: Request, observation?: ServerRequestObservation): Promise<Response> => {
     const runtimePaths = runtimeOptions.resolvePaths?.() ?? {};
     const activeConfig: ResolvedConfig = {
       ...resolvedConfig,
@@ -704,6 +705,11 @@ export function createRequestExecutor(options: {
       kind: ResponseKind,
       requestContext?: RequestContext,
     ): Response => {
+      if (observation) {
+        observation.responseKind = kind;
+        observation.status = response.status;
+        observation.errorClass = classifyResponseError(response.status) ?? observation.errorClass;
+      }
       const finalResponse = requestContext
         ? applyResponseContext(response, requestContext.response)
         : response;
@@ -850,6 +856,7 @@ export function createRequestExecutor(options: {
           "internal-action",
         );
       }
+      if (observation) observation.routeId = actionPageMatch.route.id;
 
       const actionRequest = new Request(targetUrl.toString(), {
         method: request.method,
@@ -961,10 +968,14 @@ export function createRequestExecutor(options: {
 
         const parsedPayload = await readActionResponsePayload(middlewareResponse.clone());
         if (isActionResponseEnvelopePayload(parsedPayload)) {
+          if (observation && (parsedPayload.type === "catch" || parsedPayload.type === "error")) {
+            observation.errorClass = classifyResponseError(parsedPayload.status);
+          }
           return finalize(middlewareResponse, "internal-action", requestContext);
         }
 
         if (middlewareResponse.status >= 400) {
+          if (observation) observation.errorClass = classifyResponseError(middlewareResponse.status);
           const message = typeof parsedPayload === "string"
             ? parsedPayload
             : sanitizeErrorMessage(parsedPayload, !dev);
@@ -1016,6 +1027,7 @@ export function createRequestExecutor(options: {
 
         const caught = toRouteErrorResponse(error);
         if (caught) {
+          if (observation) observation.errorClass = classifyResponseError(caught.status);
           await notifyCatchHooks({
             modules: routeModules,
             context: {
@@ -1042,6 +1054,8 @@ export function createRequestExecutor(options: {
             error,
           },
         });
+
+        if (observation) observation.errorClass = "server_error";
 
         return finalize(
           toActionEnvelopeResponse({
@@ -1080,6 +1094,7 @@ export function createRequestExecutor(options: {
 
       const transitionPageMatch = routeAdapter.matchPage(targetUrl.pathname);
       if (!transitionPageMatch) {
+        if (observation) observation.routeId = "__not_found__";
         const rootModule = await loadRootOnlyModule(activeConfig.rootModule, {
           ...routeModuleLoadOptions,
         });
@@ -1115,6 +1130,8 @@ export function createRequestExecutor(options: {
         });
         return finalize(toTransitionStreamResponse(stream), "internal-transition");
       }
+
+      if (observation) observation.routeId = transitionPageMatch.route.id;
 
       const routeDocumentAssets = resolveRouteDocumentAssets(
         routeAssetsById[transitionPageMatch.route.id],
@@ -1316,6 +1333,7 @@ export function createRequestExecutor(options: {
 
     const apiMatch = routeAdapter.matchApi(url.pathname);
     if (apiMatch) {
+      if (observation) observation.routeId = apiMatch.route.id;
       const executableApiRoute = await executableRouteRuntime.prepareApiRoute({
         match: apiMatch,
         request,
@@ -1396,6 +1414,7 @@ export function createRequestExecutor(options: {
     const pageMatch = routeAdapter.matchPage(url.pathname);
 
     if (!pageMatch) {
+      if (observation) observation.routeId = "__not_found__";
       const rootModule = await loadRootOnlyModule(activeConfig.rootModule, {
         ...routeModuleLoadOptions,
       });
@@ -1435,6 +1454,8 @@ export function createRequestExecutor(options: {
 
       return finalize(toHtmlStreamResponse(stream, 404), "html");
     }
+
+    if (observation) observation.routeId = pageMatch.route.id;
 
     if (isMutatingMethod(request.method)) {
       return finalize(
@@ -1651,7 +1672,37 @@ export function createRequestExecutor(options: {
     return finalize(response, "html", requestContext);
   };
 
+  const onRequest = runtimeOptions.onRequest;
+
   return {
-    fetch: fetchHandler,
+    async fetch(request: Request): Promise<Response> {
+      if (!onRequest) {
+        return fetchHandler(request);
+      }
+
+      let execution: Promise<Response> | undefined;
+      const observation: ServerRequestObservation = {};
+      const next = (): Promise<Response> => {
+        execution ??= fetchHandler(request, observation);
+        return execution;
+      };
+
+      let observedResponse: Response | void = undefined;
+      try {
+        observedResponse = await onRequest(request, next, observation);
+      } catch {
+        // Observability integrations must not affect application responses.
+      }
+
+      const observedExecution = execution !== undefined;
+      let response: Response;
+      try {
+        response = await next();
+      } catch (error) {
+        observation.errorClass = "server_error";
+        throw error;
+      }
+      return observedExecution && observedResponse instanceof Response ? observedResponse : response;
+    },
   };
 }

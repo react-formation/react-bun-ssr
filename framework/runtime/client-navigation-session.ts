@@ -24,6 +24,13 @@ export interface ClientNavigationResult {
   prefetched: boolean;
 }
 
+export type ClientNavigationLifecycleEvent =
+  | { phase: "start"; navigationId: number; routeId?: string }
+  | { phase: "complete"; navigationId: number; routeId?: string; status: number; kind: ClientNavigationResult["kind"]; redirected: boolean; prefetched: boolean; durationMs: number }
+  | { phase: "redirect"; navigationId: number; routeId?: string; status: number; redirectKind: "route" | "document"; durationMs: number }
+  | { phase: "abort"; navigationId: number; routeId?: string; durationMs: number }
+  | { phase: "error"; navigationId: number; routeId?: string; durationMs: number };
+
 export interface ClientNavigationSessionOptions {
   replace?: boolean;
   scroll?: boolean;
@@ -104,6 +111,7 @@ export interface ClientNavigationSessionDeps {
   ): Promise<ClientNavigationResult>;
   hardNavigate(url: URL): void;
   emitNavigation(info: ClientNavigationResult): void;
+  emitNavigationLifecycle?(event: ClientNavigationLifecycleEvent): void;
   now?: () => number;
   setTimeout?: (callback: () => void, timeoutMs: number) => number;
   clearTimeout?: (timeoutId: number) => void;
@@ -181,6 +189,14 @@ export function createClientNavigationSession(
   const clearTimer = deps.clearTimeout ?? ((timeoutId) => globalThis.clearTimeout(timeoutId));
   const pendingTimeoutMs = deps.pendingTimeoutMs ?? 1_500;
   const pendingMatchWindowMs = deps.pendingMatchWindowMs ?? 10_000;
+
+  function emitLifecycle(event: ClientNavigationLifecycleEvent): void {
+    try {
+      deps.emitNavigationLifecycle?.(event);
+    } catch {
+      // Observer callbacks must not affect navigation.
+    }
+  }
 
   function requirePendingState(): ClientNavigationPendingState {
     if (!deps.pendingState) {
@@ -412,6 +428,12 @@ export function createClientNavigationSession(
       return null;
     }
 
+    const navigationId = ++deps.state.navigationToken;
+    const startedAt = now();
+    const matched = getRouteMatch(toUrl);
+    const routeId = matched?.route.id;
+    emitLifecycle({ phase: "start", navigationId, routeId });
+
     if (deps.state.transitionAbortController) {
       deps.state.transitionAbortController.abort();
     }
@@ -419,21 +441,20 @@ export function createClientNavigationSession(
     const abortController = new AbortController();
     deps.state.transitionAbortController = abortController;
 
-    const prefetchKey = getPrefetchKey(toUrl);
-    const existingPrefetch = deps.state.prefetchCache.get(prefetchKey);
-    const prefetchEntry = existingPrefetch
-      ?? getOrCreatePrefetchEntry(toUrl, { signal: abortController.signal });
-    const usedPrefetch = Boolean(existingPrefetch);
-    deps.state.navigationToken += 1;
-    const navigationToken = deps.state.navigationToken;
-
     try {
+      const prefetchKey = getPrefetchKey(toUrl);
+      const existingPrefetch = deps.state.prefetchCache.get(prefetchKey);
+      const prefetchEntry = existingPrefetch
+        ?? getOrCreatePrefetchEntry(toUrl, { signal: abortController.signal });
+      const usedPrefetch = Boolean(existingPrefetch);
+      const navigationToken = deps.state.navigationToken;
+
       await prefetchEntry.modulePromise;
       if (isStaleNavigationToken(deps.state.navigationToken, navigationToken)) {
+        emitLifecycle({ phase: "abort", navigationId, routeId, durationMs: Math.max(0, now() - startedAt) });
         return null;
       }
 
-      const matched = getRouteMatch(toUrl);
       if (matched) {
         deps.renderLoading({
           routeId: matched.route.id,
@@ -444,11 +465,23 @@ export function createClientNavigationSession(
 
       const initial = await prefetchEntry.initialPromise;
       if (isStaleNavigationToken(deps.state.navigationToken, navigationToken)) {
+        emitLifecycle({ phase: "abort", navigationId, routeId, durationMs: Math.max(0, now() - startedAt) });
         return null;
       }
 
       if (!initial) {
         throw new Error("Transition response did not include an initial payload.");
+      }
+
+      if (initial.type === "redirect" || initial.type === "document") {
+        emitLifecycle({
+          phase: "redirect",
+          navigationId,
+          routeId,
+          status: initial.status,
+          redirectKind: initial.type === "redirect" ? "route" : "document",
+          durationMs: Math.max(0, now() - startedAt),
+        });
       }
 
       return completeRouteWireTransition(initial, {
@@ -463,6 +496,16 @@ export function createClientNavigationSession(
           });
           options.onNavigate?.(result);
           deps.emitNavigation(result);
+          emitLifecycle({
+            phase: "complete",
+            navigationId,
+            routeId,
+            status: result.status,
+            kind: result.kind,
+            redirected: result.redirected,
+            prefetched: result.prefetched,
+            durationMs: Math.max(0, now() - startedAt),
+          });
           return result;
         },
         softNavigate: async (location, redirectInfo) => {
@@ -479,6 +522,12 @@ export function createClientNavigationSession(
         },
       });
     } catch {
+      emitLifecycle({
+        phase: abortController.signal.aborted ? "abort" : "error",
+        navigationId,
+        routeId,
+        durationMs: Math.max(0, now() - startedAt),
+      });
       deps.hardNavigate(toUrl);
       return null;
     } finally {

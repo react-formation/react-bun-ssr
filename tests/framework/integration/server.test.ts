@@ -135,11 +135,19 @@ This route is **native markdown**.`,
       }`,
       "app/routes/api/hello.ts": `export function GET(){ return Response.json({ ok: true }); }`,
     });
+    let configuredObservation: { routeId?: string; responseKind?: string; status?: number } | undefined;
 
     const server = createServer(
       {
         appDir: path.join(cwd, "app"),
         mode: "development",
+        runtimeOptions: {
+          onRequest: async (_request, next, observation) => {
+            const response = await next();
+            configuredObservation = { ...observation };
+            return response;
+          },
+        },
       },
       {
         dev: true,
@@ -161,6 +169,7 @@ This route is **native markdown**.`,
 
     expect(response.status).toBe(200);
     expect(html).toContain("SSR works");
+    expect(configuredObservation).toEqual({ routeId: "index", responseKind: "html", status: 200 });
 
     const notFound = await server.fetch(new Request("http://localhost/does-not-exist"));
     expect(notFound.status).toBe(404);

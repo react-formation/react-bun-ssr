@@ -1160,6 +1160,39 @@
       }
     ],
     "prevSlug": "tooling/cli",
+    "nextSlug": "tooling/opentelemetry"
+  },
+  {
+    "slug": "tooling/opentelemetry",
+    "title": "OpenTelemetry for React Bun SSR Applications",
+    "navTitle": "OpenTelemetry",
+    "description": "Understand RBSSR server request and browser navigation hooks, privacy boundaries, and safe application-owned OpenTelemetry setup.",
+    "section": "Tooling",
+    "kind": "guide",
+    "order": 23,
+    "tags": [
+      "telemetry",
+      "tracing",
+      "observability"
+    ],
+    "headings": [
+      {
+        "depth": 2,
+        "id": "server-requests",
+        "text": "Server requests"
+      },
+      {
+        "depth": 2,
+        "id": "browser-navigations",
+        "text": "Browser navigations"
+      },
+      {
+        "depth": 2,
+        "id": "privacy-and-context-propagation",
+        "text": "Privacy and context propagation"
+      }
+    ],
+    "prevSlug": "tooling/testing",
     "nextSlug": "tooling/build-output"
   },
   {
@@ -1169,7 +1202,7 @@
     "description": "Inspect the react-bun-ssr production build output, including client assets, route manifests, copied public files, and the Bun server entry.",
     "section": "Tooling",
     "kind": "reference",
-    "order": 23,
+    "order": 24,
     "tags": [
       "build",
       "manifest",
@@ -1202,7 +1235,7 @@
         "text": "Next step"
       }
     ],
-    "prevSlug": "tooling/testing",
+    "prevSlug": "tooling/opentelemetry",
     "nextSlug": "deployment/bun-deployment"
   },
   {
@@ -1212,7 +1245,7 @@
     "description": "Deploy react-bun-ssr apps on Bun with production build output, server startup, public assets, and a small runtime surface without a Node adapter.",
     "section": "Deployment",
     "kind": "guide",
-    "order": 24,
+    "order": 25,
     "tags": [
       "deploy",
       "bun",
@@ -1251,7 +1284,7 @@
     "description": "Configure react-bun-ssr deployment settings for headers, ports, public paths, server bytecode behavior, and Bun production runtime defaults.",
     "section": "Deployment",
     "kind": "reference",
-    "order": 25,
+    "order": 26,
     "tags": [
       "config",
       "headers",
@@ -1294,7 +1327,7 @@
     "description": "Debug react-bun-ssr hydration mismatches, stale generated artifacts, deployment failures, and Bun runtime issues in production SSR apps.",
     "section": "Deployment",
     "kind": "reference",
-    "order": 26,
+    "order": 27,
     "tags": [
       "troubleshooting",
       "hydration",
@@ -1343,7 +1376,7 @@
     "description": "Choose the right react-bun-ssr package entrypoint for Bun server startup, route modules, hooks, helpers, and generated TypeScript signatures.",
     "section": "API",
     "kind": "reference",
-    "order": 27,
+    "order": 28,
     "tags": [
       "api",
       "reference",
@@ -1396,7 +1429,7 @@
     "description": "Map the Bun-native APIs behind react-bun-ssr to public framework features, internal runtime behavior, and the official Bun documentation.",
     "section": "API",
     "kind": "reference",
-    "order": 28,
+    "order": 29,
     "tags": [
       "bun",
       "api",
@@ -1460,7 +1493,7 @@
     "description": "Reference the public react-bun-ssr runtime exports for Bun server startup, framework config, JSON helpers, redirects, and deployment types.",
     "section": "API",
     "kind": "api",
-    "order": 29,
+    "order": 30,
     "tags": [
       "api",
       "generated"
@@ -1525,6 +1558,11 @@
         "depth": 2,
         "id": "buildrouteasset",
         "text": "BuildRouteAsset"
+      },
+      {
+        "depth": 2,
+        "id": "clientnavigationlifecycleevent",
+        "text": "ClientNavigationLifecycleEvent"
       },
       {
         "depth": 2,
@@ -1703,8 +1741,28 @@
       },
       {
         "depth": 2,
+        "id": "serverrequestobservation",
+        "text": "ServerRequestObservation"
+      },
+      {
+        "depth": 2,
+        "id": "serverresponsekind",
+        "text": "ServerResponseKind"
+      },
+      {
+        "depth": 2,
+        "id": "serverruntimeoptions",
+        "text": "ServerRuntimeOptions"
+      },
+      {
+        "depth": 2,
         "id": "starthttpserver",
         "text": "startHttpServer"
+      },
+      {
+        "depth": 2,
+        "id": "subscribetonavigationlifecycle",
+        "text": "subscribeToNavigationLifecycle"
       },
       {
         "depth": 2,
@@ -1742,7 +1800,7 @@
     "description": "Reference route module contracts, loaders, actions, hooks, navigation helpers, and error primitives for Bun-native React SSR routes.",
     "section": "API",
     "kind": "api",
-    "order": 30,
+    "order": 31,
     "tags": [
       "api",
       "generated"
@@ -1999,7 +2057,7 @@
     "description": "Reference the dedicated Image component entrypoint for local public image optimization through Bun.Image in Bun-native React SSR apps.",
     "section": "API",
     "kind": "api",
-    "order": 31,
+    "order": 32,
     "tags": [
       "api",
       "generated"

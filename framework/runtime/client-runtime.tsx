@@ -12,6 +12,7 @@ import {
   type ClientNavigationPrefetchEntry as PrefetchEntry,
   type ClientNavigationResult as NavigateResult,
   type ClientNavigationSessionOptions as NavigateOptions,
+  type ClientNavigationLifecycleEvent,
   type PendingClientNavigationTransition,
 } from "./client-navigation-session";
 import {
@@ -74,6 +75,7 @@ interface ClientRuntimeSingleton {
   moduleRegistry: Map<string, RouteModuleBundle>;
   pendingNavigationTransitions: Map<string, PendingClientNavigationTransition>;
   navigationListeners: Set<(info: NavigateResult) => void>;
+  navigationLifecycleListeners: Set<(event: ClientNavigationLifecycleEvent) => void>;
   runtimeState: RuntimeState | null;
   popstateBound: boolean;
   navigationApiListenerBound: boolean;
@@ -102,6 +104,7 @@ function getClientRuntimeSingleton(): ClientRuntimeSingleton {
     moduleRegistry: new Map(),
     pendingNavigationTransitions: new Map(),
     navigationListeners: new Set(),
+    navigationLifecycleListeners: new Set(),
     runtimeState: null,
     popstateBound: false,
     navigationApiListenerBound: false,
@@ -142,6 +145,16 @@ function emitNavigation(info: NavigateResult): void {
     } catch (error) {
       // eslint-disable-next-line no-console
       console.warn("[rbssr] router navigation listener failed", error);
+    }
+  }
+}
+
+function emitNavigationLifecycle(event: ClientNavigationLifecycleEvent): void {
+  for (const listener of clientRuntimeSingleton.navigationLifecycleListeners) {
+    try {
+      listener(event);
+    } catch {
+      // Observability listeners must not interrupt navigation.
     }
   }
 }
@@ -429,6 +442,7 @@ function createRuntimeNavigationSession(state: RuntimeState) {
     },
     hardNavigate,
     emitNavigation,
+    emitNavigationLifecycle,
     setTimeout: (callback, timeoutMs) => window.setTimeout(callback, timeoutMs),
     clearTimeout: timeoutId => window.clearTimeout(timeoutId),
   });
@@ -629,6 +643,14 @@ export function subscribeToNavigation(listener: (info: NavigateResult) => void):
   return () => {
     clientRuntimeSingleton.navigationListeners.delete(listener);
   };
+}
+
+/** Subscribe to safe, route-ID-based navigation lifecycle events. */
+export function subscribeToNavigationLifecycle(
+  listener: (event: ClientNavigationLifecycleEvent) => void,
+): () => void {
+  clientRuntimeSingleton.navigationLifecycleListeners.add(listener);
+  return () => clientRuntimeSingleton.navigationLifecycleListeners.delete(listener);
 }
 
 export function registerRouteModules(routeId: string, modules: RouteModuleBundle): void {

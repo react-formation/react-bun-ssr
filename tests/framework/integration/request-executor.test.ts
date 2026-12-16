@@ -3,6 +3,7 @@ import { createElement } from "react";
 import { afterEach, describe, expect, it, setDefaultTimeout } from "bun:test";
 import { resolveConfig } from "../../../framework/runtime/config";
 import { createRequestExecutor } from "../../../framework/runtime/request-executor";
+import type { ServerRequestObservation } from "../../../framework/runtime/types";
 import { createFixtureApp } from "../helpers/fixture-app";
 import { createTempDirRegistry } from "../helpers/temp-dir";
 
@@ -35,6 +36,28 @@ async function readTransitionLines(response: Response): Promise<Array<Record<str
 }
 
 describe("request executor contracts", () => {
+  it("wraps early framework responses once and ignores observer failures", async () => {
+    const root = await tempDirs.create("rbssr-request-observer");
+    const seen: Request[] = [];
+    const executor = createRequestExecutor({
+      config: resolveConfig({ appDir: path.join(root, "app"), mode: "development" }),
+      runtimeOptions: {
+        dev: true,
+        onRequest: async (request, next) => {
+          seen.push(request);
+          await next();
+          throw new Error("telemetry exporter unavailable");
+        },
+      },
+    });
+
+    const response = await executor.fetch(new Request("http://localhost/__rbssr/version"));
+
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe("0");
+    expect(seen).toHaveLength(1);
+  });
+
   it("renders the page HTML happy path through the executor boundary", async () => {
     const runtimeImport = "react-bun-ssr/route";
     const root = await createFixtureApp(tempDirs, {
@@ -61,6 +84,7 @@ describe("request executor contracts", () => {
       `,
     }, "rbssr-request-executor");
 
+    let observed: { routeId?: string; responseKind?: string; status?: number } | undefined;
     const executor = createRequestExecutor({
       config: resolveConfig({
         appDir: path.join(root, "app"),
@@ -69,6 +93,11 @@ describe("request executor contracts", () => {
       runtimeOptions: {
         dev: true,
         devAssets: createDevAssets(["index"]),
+        onRequest: async (_request, next, observation) => {
+          const response = await next();
+          observed = { ...observation };
+          return response;
+        },
       },
     });
 
@@ -79,6 +108,7 @@ describe("request executor contracts", () => {
     expect(response.headers.get("x-executor")).toBe("1");
     expect(html).toContain("alice");
     expect(html).toContain("/__rbssr/client/shared.css?v=0");
+    expect(observed).toEqual({ routeId: "index", responseKind: "html", status: 200 });
   });
 
   it("uses injected coarse dependencies for page execution", async () => {
@@ -230,6 +260,7 @@ describe("request executor contracts", () => {
       `,
       "app/routes/form.tsx": `
         export function action({ formData, locals }){
+          if (formData?.get("name") === "fail") throw new Error("private action failure");
           return {
             name: String(formData?.get("name") ?? ""),
             viewer: String(locals.viewer ?? "missing"),
@@ -251,6 +282,7 @@ describe("request executor contracts", () => {
       `,
     }, "rbssr-request-executor-requests");
 
+    let actionObservation: ServerRequestObservation | undefined;
     const executor = createRequestExecutor({
       config: resolveConfig({
         appDir: path.join(root, "app"),
@@ -259,6 +291,11 @@ describe("request executor contracts", () => {
       runtimeOptions: {
         dev: true,
         devAssets: createDevAssets(["form", "transition"]),
+        onRequest: async (request, next, observation) => {
+          const response = await next();
+          if (request.url.includes("/__rbssr/action")) actionObservation = { ...observation };
+          return response;
+        },
       },
     });
 
@@ -279,6 +316,16 @@ describe("request executor contracts", () => {
       status: 200,
       data: { name: "Ada", viewer: "alice" },
     });
+    expect(actionObservation).toMatchObject({ routeId: "form", responseKind: "internal-action", status: 200 });
+
+    const failedActionResponse = await executor.fetch(new Request("http://localhost/__rbssr/action?to=/form", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: "name=fail",
+    }));
+    expect(failedActionResponse.status).toBe(200);
+    expect(await failedActionResponse.json()).toMatchObject({ type: "error", status: 500 });
+    expect(actionObservation?.errorClass).toBe("server_error");
 
     const transitionResponse = await executor.fetch(new Request("http://localhost/__rbssr/transition?to=/transition"));
     expect(transitionResponse.status).toBe(200);

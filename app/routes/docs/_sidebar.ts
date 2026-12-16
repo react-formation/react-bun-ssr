@@ -181,6 +181,12 @@ export const sidebar: SidebarSection[] = [
         kind: "reference",
       },
       {
+        title: "OpenTelemetry",
+        slug: "tooling/opentelemetry",
+        description: "Observe server requests and client navigations without coupling RBSSR to an exporter.",
+        kind: "guide",
+      },
+      {
         title: "Build Output",
         slug: "tooling/build-output",
         description: "Inspect the dist output, client assets, route manifest, and server bundles.",

@@ -139,6 +139,22 @@ describe("client navigation session", () => {
     ]);
   });
 
+  it("emits route-ID lifecycle events and isolates observer failures", async () => {
+    const events: string[] = [];
+    const { deps } = createTestDeps({
+      emitNavigationLifecycle(event) {
+        events.push(event.phase);
+        if (event.phase === "start") throw new Error("observer failure");
+      },
+    });
+    const session = createClientNavigationSession(deps);
+
+    const result = await session.navigate(new URL("http://localhost/guide"));
+
+    expect(result?.status).toBe(200);
+    expect(events).toEqual(["start", "complete"]);
+  });
+
   it("reuses prefetched transition entries for navigation", async () => {
     const { calls, deps } = createTestDeps({
       renderInitial: async (_chunk, options) => {
@@ -197,6 +213,7 @@ describe("client navigation session", () => {
   it("aborts and ignores stale navigation results when a later navigation wins", async () => {
     const initialResolvers: Array<(value: TransitionInitialResult) => void> = [];
     const signals: AbortSignal[] = [];
+    const lifecycle: string[] = [];
     const { calls, deps } = createTestDeps({
       protocol: {
         submitAction: async () => ({
@@ -222,6 +239,7 @@ describe("client navigation session", () => {
         calls.push(`renderInitial:${chunk.payload.url}`);
         return createNavigationResult(chunk.payload.url);
       },
+      emitNavigationLifecycle: event => lifecycle.push(event.phase),
     });
     const session = createClientNavigationSession(deps);
 
@@ -264,10 +282,13 @@ describe("client navigation session", () => {
     });
     expect(calls).toContain("renderInitial:http://localhost/guide?next=1");
     expect(calls).not.toContain("renderInitial:http://localhost/guide");
+    expect(lifecycle).toEqual(["start", "start", "abort", "complete"]);
   });
 
   it("follows same-origin transition redirects through the session", async () => {
+    const lifecycle: string[] = [];
     const { calls, deps } = createTestDeps({
+      emitNavigationLifecycle: event => lifecycle.push(event.phase),
       protocol: {
         submitAction: async () => ({
           type: "data",
@@ -323,6 +344,7 @@ describe("client navigation session", () => {
     expect(calls).toContain("startTransition:/guide?redirected=1");
     expect(calls).toContain("renderInitial:http://localhost/guide?redirected=1:true:1:true");
     expect(calls.some(call => call.startsWith("hard:"))).toBe(false);
+    expect(lifecycle).toEqual(["start", "redirect", "start", "complete"]);
   });
 
   it("hard-navigates when a transition does not provide an initial result", async () => {
@@ -348,6 +370,30 @@ describe("client navigation session", () => {
 
     expect(result).toBeNull();
     expect(calls).toContain("hard:http://localhost/guide");
+  });
+
+  it("closes the navigation lifecycle before a document redirect", async () => {
+    const lifecycle: string[] = [];
+    const { calls, deps } = createTestDeps({
+      emitNavigationLifecycle: event => lifecycle.push(event.phase),
+      protocol: {
+        submitAction: async () => ({ type: "data", status: 200, data: null }),
+        startTransition: () => ({
+          initialPromise: Promise.resolve({
+            type: "document",
+            location: "/full-document",
+            status: 200,
+          }),
+          donePromise: Promise.resolve(),
+        }),
+      },
+    });
+    const session = createClientNavigationSession(deps);
+
+    await expect(session.navigate(new URL("http://localhost/guide"))).resolves.toBeNull();
+
+    expect(lifecycle).toEqual(["start", "redirect"]);
+    expect(calls).toContain("hard:http://localhost/full-document");
   });
 
   it("matches and settles pending Navigation API transitions by framework info", async () => {

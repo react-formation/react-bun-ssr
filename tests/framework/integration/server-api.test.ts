@@ -35,7 +35,8 @@ describe("server API contracts", () => {
         export function GET(){ throw routeError(418, { reason: "teapot" }); }
       `,
       "app/routes/api/boom.ts": `
-        export const phases = [];
+        const phases = [];
+        export function POST(){ return { phases }; }
         export function onError(ctx){ phases.push(ctx.phase); }
         export function GET(){ throw new Error("boom"); }
       `,
@@ -72,8 +73,9 @@ describe("server API contracts", () => {
     expect(boomResponse.status).toBe(500);
     expect(await boomResponse.json()).toEqual({ error: "boom" });
 
-    const boomModule = await import(Bun.pathToFileURL(path.join(root, "app/routes/api/boom.ts")).toString());
-    expect(boomModule.phases).toEqual(["api"]);
+    // Read through the server so the assertion uses the same versioned development module.
+    const phases = await server.fetch(new Request("http://localhost/api/boom", { method: "POST" }));
+    expect(await phases.json()).toEqual({ phases: ["api"] });
 
     const headResponse = await server.fetch(new Request("http://localhost/api/head", { method: "HEAD" }));
     expect(headResponse.status).toBe(204);

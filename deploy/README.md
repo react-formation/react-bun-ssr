@@ -1,6 +1,6 @@
 # Production deployment
 
-Since 5 December 2026, the documentation site runs in Coolify on OVH Gravelines, France. Coolify builds the repository Dockerfile at the exact commit that passed CI. The Bun 1.4.5 runtime runs as the `bun` user. Container port 3000 binds to host `127.0.0.1:3003`; a Cloudflare Tunnel serves the existing public hostnames. `www` redirects to the canonical HTTPS origin.
+Since 5 December 2026, the documentation site runs in Coolify on OVH Gravelines, France. Coolify builds the repository Dockerfile at the exact commit that passed CI. The [Dockerfile](../Dockerfile) pins Bun for both stages and runs the server as the `bun` user. Container port 3000 binds to host `127.0.0.1:3003`; a Cloudflare Tunnel serves the existing public hostnames. `www` redirects to the canonical HTTPS origin.
 
 ## Automatic deployment
 

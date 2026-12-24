@@ -8,6 +8,7 @@ import {
 } from "./deferred";
 import { projectRouteDocument } from "./document-projection";
 import { isRedirectResult, json } from "./helpers";
+import { serveVariant } from "./compression.server";
 import { statPath } from "./io";
 import { runMiddlewareChain } from "./middleware";
 import { createExecutableRouteRuntime } from "./executable-route-runtime";
@@ -677,6 +678,7 @@ function createDefaultRequestExecutorDeps(options: {
 export function createRequestExecutor(options: {
   config: ResolvedConfig;
   runtimeOptions: ServerRuntimeOptions;
+  servePrecompressed?: boolean;
   deps?: Partial<RequestExecutorDeps>;
 }): RequestExecutor {
   const resolvedConfig = options.config;
@@ -754,7 +756,12 @@ export function createRequestExecutor(options: {
       const relative = url.pathname.replace(/^\/client\//, "");
       const response = await tryServeStatic(path.join(activeConfig.distDir, "client"), relative);
       if (response) {
-        return finalize(response, "static");
+        const original = finalize(response, "static");
+        const variants = options.servePrecompressed && runtimeOptions.buildManifest?.precompressed?.[url.pathname];
+        if (!variants || !HASHED_CLIENT_CHUNK_RE.test(url.pathname) || !["GET", "HEAD"].includes(request.method)
+          || original.headers.has("content-encoding")) return original;
+
+        return serveVariant(request, original, activeConfig.distDir, relative, variants);
       }
     }
 

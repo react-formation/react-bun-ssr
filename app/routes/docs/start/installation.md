@@ -59,7 +59,7 @@ rbssr.config.ts
 
 ## Rules
 
-- Bun `>= 1.3.14` is the baseline.
+- Bun `>= 1.3.14` is the baseline. CI and Docker use [Bun 1.5.0](https://bun.sh/blog/bun-v1.5). Match your build and production runtimes when testing [delivery options](/docs/deployment/bun-deployment).
 - The framework expects Bun for dev, build, and production runtime.
 - Keep browser-hydrated route UI modules client-safe.
 - Put Bun-only code in `*.server.ts` or `*.server.tsx` route companions and server-only route files.

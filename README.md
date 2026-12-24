@@ -37,6 +37,8 @@ It is designed around Bun's runtime, server, bundler, markdown support, and file
 
 ## Installation
 
+CI and Docker use [Bun 1.5.0](https://bun.sh/blog/bun-v1.5). [RBSSR 0.7.0](https://github.com/react-formation/react-bun-ssr/releases/tag/v0.7.0) adds [opt-in compression](https://react-bun-ssr.dev/docs/deployment/configuration) and [direct HTTPS with HTTP/2](https://react-bun-ssr.dev/docs/deployment/bun-deployment). Read [how we tested streaming and measured the cost of gzip](https://react-bun-ssr.dev/blog/bun-1-5-streaming-compression).
+
 Prerequisites:
 
 - Bun `>= 1.3.14`

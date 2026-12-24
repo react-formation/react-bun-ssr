@@ -42,6 +42,29 @@ export default defineConfig({
 Production static assets receive cache headers automatically. User header rules override framework defaults.
 Set a header value to `null` when you want to remove a framework default for a specific path, such as dropping `cache-control` from `/sitemap.xml`.
 
+## Production compression
+
+Available in `react-bun-ssr` 0.7.0 and later. See [Bun 1.5 and RBSSR](/blog/bun-1-5-streaming-compression) for measurements of transfer size, time to the first decoded HTML and CPU cost.
+
+Compression is off by default. Choose exact public paths for live gzip and enable static precompression independently. This example assumes the app has a public documentation page and a public catalog endpoint.
+
+```ts
+import { defineConfig } from "react-bun-ssr";
+
+export default defineConfig({
+  compression: {
+    paths: ["/docs", "/api/catalog"],
+    precompress: true,
+  },
+});
+```
+
+Only opt in paths that never combine secrets with user input. Check loader data, reflected values, tokens and response headers before adding a route. The listener skips query strings, cookies, authorization headers, private or no-store responses, Set-Cookie, ranges, internal streams and already encoded bodies. Public HTML and JSON can use gzip. Known bodies below 1 KiB prefer identity. The server varies on Accept-Encoding and retains no-transform. See [streaming behavior](/docs/rendering/streaming-deferred).
+
+With `precompress`, the production build writes smaller Brotli and gzip versions of hashed JS and CSS to `dist/precompressed`. Deploy the entire dist directory from one build, including the manifest. The listener selects an available representation, retains the original MIME type and falls back to the original when acceptable. Clients that reject every available encoding receive 406. Range requests use the original file. Public assets and development output stay unchanged.
+
+These options apply to the production listener. An embedded `createServer().fetch` keeps its original response contract. To roll back, remove the options, rebuild and restart. If a proxy already compresses static assets, you can leave precompression disabled.
+
 ## Related APIs
 
 - [`defineConfig`](/docs/api/react-bun-ssr)

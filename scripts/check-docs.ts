@@ -288,7 +288,10 @@ async function validateNodeApiPolicy(): Promise<void> {
         continue;
       }
 
-      if (!ALLOWED_NODE_IMPORTS.has(moduleName)) {
+      // Bun's Web CompressionStream cannot sync-flush a progressive SSR shell.
+      const streamingAdapter = relativePath === "framework/runtime/compression.server.ts"
+        && (moduleName === "zlib" || moduleName === "stream");
+      if (!streamingAdapter && !ALLOWED_NODE_IMPORTS.has(moduleName)) {
         disallowedNodeImports.push(`${relativePath} -> node:${moduleName}`);
         continue;
       }

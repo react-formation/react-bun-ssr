@@ -1,0 +1,42 @@
+# RBSSR-bun-1-5 implementation journal
+
+## Setup and activity · 2026-12-24
+
+Main 6ed0176, Darwin arm64. [Authorization](conversation.md) entries 3–5. All agents inherit the session model and effort. Pre-existing AGENTS.md, workflow edits and app/toto left intact. No deployment.
+
+- T1 wave 1 (3) upgrade agent dispatched for pins and compatibility. T2 waves 1–2 (4) bench agent dispatched for isolated archive baseline and fixture. Global bun --version 1.4.5, isolated /tmp/rb15tool/node_modules/.bin/bun 1.5.0. Docker daemon unavailable on first check.
+- Coordinator traced CLI entry, config, request finalization, static output and app/middleware.ts. T3 feasibility experiment on isolated 1.5.0 via bun -e wrote "shell" to CompressionStream("gzip"), read 10 header bytes before close and 15 at close. Bun built-in createGzip with Z_SYNC_FLUSH via Duplex.toWeb returned 21 then 10 bytes. Use this adapter for progressive bodies. Plan amended. No changes to adapter consumers.
+- Resume: integrate T1/T2 results, then implement D1 and D2, image measurements, documentation and three final checks.
+
+- T1 review: upgrade agent updated Docker builder/runtime, CI/release, package and lock to 1.5.0. Manifest expectation updated. Versioned module state differs on Bun 1.5, so the API error test now reads hook state via the same router. Reviewed diff. Clean checkout global link initially mixed React instances on both versions. Isolating Bun links corrected setup. Agent reported bun test 234 passed, 1 skipped, typecheck, docs:check, docs:build and packed consumer on 1.3.14/1.5.0 passed before T3. Chromium /docs matched title, body font and heading bounds. Docker sockets unavailable.
+- T2: bench agent ran alternating disposable builds and production requests with the 1.4.5 client. Reviewed scripts/bench-ssr.ts gated shell and fixture. Baseline comparison plus T3 --gzip recheck passed three rounds each. See results.md after integration. T6 image agent assigned paired codec runs.
+- T3 wave 3 (5) coordinator: implemented exact path guards, gzip negotiation, scoped adapter policy, and /docs opt-in after inspecting static manifest content, root, URL payload and middleware. No queries or credentials allowed. bun install --frozen-lockfile passed. Fixed DOM vs Node Web Stream type mismatch at Duplex.toWeb boundary. bun run typecheck passed. Independent bench verifier observed gated SSR 7506 → 1487 bytes with gzip, increased CPU and variable latency.
+- T4 wave 4 (4) coordinator integrated manifest typing, listener-only activation and static selection. Upgrade agent owns build generation. Resume with focused tests, TLS and final checks.
+
+- T4 build executor upgrade: precompressClientAssets writes smaller-only private .gz/.br outputs before public copying. Reviewed emitted matching and collision checks. Build test 46 assertions passed. Coordinator added HTTP integration tests for negotiated representations, MIME/cache, HEAD, range, missing variant fallback, embedded fetch, explicit q=0, exclusions and stream cancellation. Switched eager doctype loop to Web TransformStream to preserve demand. bun test tests/framework/{integration/compression,unit/doctype-stream}.test.ts passed 9 tests. Build timing in [results](results.md).
+- T5 wave 5 (5) bench agent: production TLS and HTTP/2 flags, config guard and temporary EC certificate test. Agent verified bun test tests/framework/integration/https.test.ts, 2 passed including trusted h2 and HTTP/1.1 gzip on one port and invalid startup. Typecheck passed. Coordinator reviewed config and listener.
+- T6 wave 4 (3) images agent: scripts/bench-images.ts and server-image.test.ts, three alternating pairs (2,904 HTTP GETs). All formats decoded at requested dimensions. Both runtimes passed 3 tests. Coordinator reviewed image bench driver and interpretation. See results.
+- T7 wave 6 (3) coordinator and benchmark agents: documented deployed options, safety and rollback in app/routes/docs/deployment and rendering/streaming-deferred.md. bun run docs:build and docs:check passed. Generated manifest/search and sitemap refreshed. Full working snapshot SHA256 90eabd3d7f5323dd9821238e428f90fcfb04586a081e7d1493dc7aa56bd59426 (sorted changed and new source paths and bytes under framework, bin, tests, app except app/toto, scripts, Dockerfile, package.json, bun.lock, .github and rbssr.config.ts). Dispatched automated runner upgrade, reviewer images and manual verifier bench. Docker Desktop startup requested for local container smoke.
+
+
+## Combined verification and final assignments · 2026-12-24
+
+All roles used the inherited session model. Snapshot 90eabd3d was followed by the 304 correction and regression test. Final product digest by the same method is 30bd76c4ca7442d47c7821993d55938e654219f85bc0694f1abf5cab9786732e.
+
+| Role | Scope and evidence | Outcome |
+|---|---|---|
+| Automated · upgrade | Separate frozen checkout. bun test, bun run docs:check, bun run docs:build, bun run typecheck, bun run test:consumer with both 1.5.0 and 1.3.14, bun run test:e2e. Also ran test:unit and test:integration on initial snapshot. | Initial 243 passes. Rerun after fix 244 passed, 1 opt-in skip covered explicitly on both runtimes, 23 Playwright journeys passed. |
+| Full review · images | Source, tests, CI, Docker, docs, benchmark evidence and D1/D2. T6 was self-reviewed by its author and inspected separately by coordinator. | Found a bodyless 304 could relabel a small cached identity response as gzip. Coordinator preserved 304 metadata and added regression. Reviewer reran the original reproduction and confirmed resolution. No remaining major findings. |
+| Manual · bench | Initial snapshot, production Chromium at 1360 and 390 px, JS disabled, keyboard menu, search, client navigation, deferred gate, trusted curl with both protocols. | HTML gzip and no-transform, hydration and soft navigation passed. Query/cookie/identity bypassed gzip. Existing 425 px content width at 390 px reproduced on baseline and candidate. No layout changes in scope. |
+| Coordinator | Post-fix local Docker Desktop, isolated build context, docker build and docker run at loopback, gzip -t, curl, documented Bun fetch health probe and Chromium fixture with precompressed bundles. | Docker 1.5.0 ran successfully. GET /docs was 7,392 gzip bytes for 40,352 decoded bytes. Cookie request returned identity. Health passed. Temporary containers stopped. Browser showed Loading before release, gated content after release, gzip HTML and Brotli JS with no page errors. |
+
+### Coverage and handoff
+
+- AC-01 verified with both package versions of the runtime, frozen lock, production image and sandbox starter. After the main snapshot, aligned the independent examples/sandbox-starter bun-types and lock to 1.5.0, ran its frozen install, link and build in an isolated copy. Updated deploy/README.md to refer to the Dockerfile pin without claiming a deployed upgrade.
+- AC-02 and AC-06 have paired data in [results](results.md). These are local results. No general speed guarantee. AC-03 and AC-04 passed wire, cancellation, static rebuild, cache validation and production browser checks. AC-05 passed both protocol negotiations with a local test certificate, invalid credential tests and dev reload checks.
+- [Configuration](../../../app/routes/docs/deployment/configuration.md), [deployment](../../../app/routes/docs/deployment/bun-deployment.md) and [streaming](../../../app/routes/docs/rendering/streaming-deferred.md) cover defaults, safety and rollback. Compression is enabled only on the exact public /docs path in the docs app. TLS and static variants remain opt-in. Bun's built-in sync-flush adapter is the scoped deviation recorded in the plan.
+- Resume checkpoint: T1–T7 implemented and verified on main working tree over 6ed0176. No open decision or implementation blocker. The separate mobile overflow is a pre-existing follow-up. Docker Desktop started for testing, local test image rbssr-bun15-test:local retained. Global Bun unchanged at 1.4.5. Use Bun 1.5.0 for repeat validation. No commit, push or deployment.
+
+## Release follow-up · 2026-12-24
+
+The subsequent request authorizes release. Selected v0.7.0 after checking npm and the v0.6.1 tag at 6ed0176. Added the [article](../../../app/routes/blog/bun-1-5-streaming-compression.md), deployment and installation links, README and changelog. GitHub Actions applies the package version from the tag. See [release](https://github.com/react-formation/react-bun-ssr/releases/tag/v0.7.0) for publication status.

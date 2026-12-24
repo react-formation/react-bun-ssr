@@ -34,3 +34,4 @@ Primary docs
 Project links
 - GitHub: https://github.com/react-formation/react-bun-ssr
 - Blog: https://react-bun-ssr.dev/blog
+- Bun 1.5 streaming and compression measurements: https://react-bun-ssr.dev/blog/bun-1-5-streaming-compression

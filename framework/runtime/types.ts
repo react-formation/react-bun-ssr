@@ -173,6 +173,12 @@ export interface FrameworkConfig {
   distDir?: string;
   host?: string;
   port?: number;
+  /** Production listener PEM file paths, relative to the project root or absolute. */
+  tls?: { key: string; cert: string };
+  /** Negotiate HTTP/2 over TLS, with HTTP/1.1 fallback. Requires Bun 1.4.1+. */
+  http2?: boolean;
+  /** Exact public paths eligible for production gzip. Never include secret-bearing routes. */
+  compression?: { paths?: readonly string[]; precompress?: boolean };
   mode?: "development" | "production";
   serverBytecode?: boolean;
   headers?: ResponseHeaderRule[];
@@ -242,6 +248,7 @@ export interface BuildRouteAsset {
 }
 
 export interface BuildManifest {
+  precompressed?: Record<string, ("br" | "gzip")[]>;
   version: string;
   generatedAt: string;
   routes: Record<string, BuildRouteAsset>;

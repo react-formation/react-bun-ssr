@@ -4,6 +4,20 @@ All notable changes to `react-bun-ssr` are documented in this file.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-24
+
+[Release notes](https://github.com/react-formation/react-bun-ssr/releases/tag/v0.7.0) · [Streaming measurements and configuration](https://react-bun-ssr.dev/blog/bun-1-5-streaming-compression)
+
+### Added
+
+- Opt public HTML and JSON routes into streaming gzip. Production builds can also precompress hashed JavaScript and CSS with Brotli and gzip. Both options default to off.
+- Configure TLS and HTTP/2 on the production listener with HTTP/1.1 fallback. Embedded fetch handlers keep their existing behavior.
+
+### Changed
+
+- Updated CI and Docker to Bun 1.5.0. The package minimum remains Bun 1.3.14. See the [Bun release notes](https://bun.sh/blog/bun-v1.5) and [RBSSR measurements](./docs/features/RBSSR-bun-1-5/results.md).
+- Enabled gzip for eligible requests to the docs homepage and preserved progressive rendering for deferred data.
+
 ## [0.5.1] - 2026-12-07
 
 ### Fixed

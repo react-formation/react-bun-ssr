@@ -12,6 +12,12 @@ tags: streaming,defer,suspense,html
 
 Streaming is no longer a future feature. HTML responses are streamed, and deferred loader keys can resolve after the first bytes leave the server.
 
+## Streaming with gzip
+
+For an [opted-in production page](/docs/deployment/configuration), the server flushes gzip as React emits chunks. This lets a client decode the shell before a deferred value resolves. A buffering reverse proxy can still delay the first render. Test with a slow loader and look for the fallback while it is pending. Response headers alone cannot tell you when the shell is visible.
+
+Compression costs CPU and may increase latency on a fast local network. Compare time to the first decoded shell and total transferred bytes with compression enabled and disabled.
+
 ## Minimal working example
 
 ```tsx

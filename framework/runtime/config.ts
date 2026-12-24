@@ -1,7 +1,7 @@
 import path from "node:path";
 import { existsPath } from "./io";
 import type { FrameworkConfig, ResolvedConfig, ResolvedResponseHeaderRule } from "./types";
-import { normalizeSlashes, toFileImportUrl } from "./utils";
+import { ensureWithin, normalizeSlashes, toFileImportUrl } from "./utils";
 
 function escapeRegex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -109,6 +109,34 @@ export function resolveConfig(config: FrameworkConfig = {}, cwd = process.cwd())
   const mode = config.mode ?? (process.env.NODE_ENV === "production" ? "production" : "development");
   const serverBytecode = config.serverBytecode ?? mode === "production";
   const headerRules = toHeaderRules(config);
+  if (config.http2 !== undefined && typeof config.http2 !== "boolean") {
+    throw new Error("[rbssr config] http2 must be a boolean.");
+  }
+  if (config.http2 && !config.tls) {
+    throw new Error("[rbssr config] http2 requires TLS.");
+  }
+  const tls = config.tls;
+  if (tls !== undefined) {
+    if (!tls || [tls.key, tls.cert].some(file =>
+      typeof file !== "string" || !file.trim() || /[\r\n\0]|-----BEGIN/.test(file)
+    )) {
+      throw new Error("[rbssr config] tls requires both key and cert file paths.");
+    }
+    const key = path.resolve(cwd, tls.key);
+    if (ensureWithin(publicDir, key) || ensureWithin(distDir, key)) {
+      throw new Error("[rbssr config] Keep the TLS private key outside the public and build directories.");
+    }
+  }
+
+  const compression = config.compression;
+  if (compression !== undefined) {
+    if (!compression || typeof compression !== "object" || Array.isArray(compression)
+      || (compression.precompress !== undefined && typeof compression.precompress !== "boolean")
+      || (compression.paths !== undefined && (!Array.isArray(compression.paths)
+        || compression.paths.some(p => typeof p !== "string" || !/^\/[^?#*]*$/.test(p))))) {
+      throw new Error("[rbssr config] compression requires exact paths and an optional boolean precompress.");
+    }
+  }
 
   return {
     cwd,

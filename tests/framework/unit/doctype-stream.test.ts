@@ -72,3 +72,18 @@ describe("doctype stream wrapper", () => {
     expect(source.locked).toBe(false);
   });
 });
+
+it("does not drain the React stream while the client is idle", async () => {
+  let pulls = 0;
+  const source = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      controller.enqueue(toBytes("chunk"));
+      if (++pulls === 100) controller.close();
+    },
+  });
+  const reader = prependDoctypeStream(source).getReader();
+  await reader.read();
+  await Bun.sleep(0);
+  expect(pulls).toBeLessThan(100);
+  await reader.cancel();
+});

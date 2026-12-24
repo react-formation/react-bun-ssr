@@ -386,6 +386,42 @@ export async function bundleClientEntries(options: {
   };
 }
 
+// DOM typings omit Bun's Brotli format and quality option.
+const BunCompressionStream = CompressionStream as new (
+  format: "brotli" | "gzip",
+  options: { level: number },
+) => CompressionStream;
+
+export async function precompressClientAssets(
+  { distDir, publicDir }: Pick<ResolvedConfig, "distDir" | "publicDir">,
+): Promise<NonNullable<BuildManifest["precompressed"]>> {
+  const variants: NonNullable<BuildManifest["precompressed"]> = {};
+  const clientDir = path.join(distDir, "client");
+  const outputDir = path.join(distDir, "precompressed");
+  // The freshly cleaned client directory contains only emitted assets until public files are copied.
+  const files = await glob("*.{js,css}", { cwd: clientDir });
+  await ensureDir(outputDir);
+  for (const name of files) {
+    if (!/-[A-Za-z0-9]{6,}\.(?:js|css)$/.test(name)) continue;
+    if (await existsPath(path.join(publicDir, name))) {
+      throw new Error(`Public file conflicts with generated client asset: ${name}`);
+    }
+
+    // Process one asset at a time to bound memory even for large route counts.
+    const source = Bun.file(path.join(clientDir, name));
+    const encodings = await Promise.all((["br", "gzip"] as const).map(async (encoding) => {
+      const codec = new BunCompressionStream(encoding === "br" ? "brotli" : "gzip", { level: 6 });
+      const bytes = await new Response(source.stream().pipeThrough(codec)).bytes();
+      if (bytes.length >= source.size) return null;
+      await Bun.write(path.join(outputDir, name + (encoding === "br" ? ".br" : ".gz")), bytes);
+      return encoding;
+    }));
+    const saved = encodings.filter((encoding) => encoding !== null);
+    if (saved.length) variants[`/client/${name}`] = saved;
+  }
+  return variants;
+}
+
 export async function ensureCleanDirectory(dirPath: string): Promise<void> {
   await ensureCleanDir(dirPath);
 }

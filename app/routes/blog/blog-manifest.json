@@ -1,5 +1,68 @@
 [
   {
+    "slug": "bun-1-5-streaming-compression",
+    "title": "How RBSSR 0.7.0 cut HTML transfer by 82% on Bun 1.5",
+    "description": "A Bun 1.5 experiment with gzip, React Suspense, HTTP/2 and image resizing in react-bun-ssr, including the CPU cost and a test for accidental buffering.",
+    "author": "gaudiauj",
+    "publishedAt": "2026-12-24",
+    "publishedLabel": "December 24, 2026",
+    "tags": [
+      "bun",
+      "react",
+      "ssr",
+      "streaming",
+      "compression",
+      "http2",
+      "performance"
+    ],
+    "excerpt": "The first time I compressed a short React shell on Bun 1.5, the server sent ten bytes. All ten belonged to the gzip header. The browser still had nothing to render. That mattered more to me than the compression ratio. On",
+    "readingMinutes": 6,
+    "canonicalUrl": "https://react-bun-ssr.dev/blog/bun-1-5-streaming-compression",
+    "headings": [
+      {
+        "depth": 2,
+        "id": "what-bun-1-5-changed",
+        "text": "What Bun 1.5 changed"
+      },
+      {
+        "depth": 2,
+        "id": "why-the-docs-still-sent-plain-html",
+        "text": "Why the docs still sent plain HTML"
+      },
+      {
+        "depth": 2,
+        "id": "a-test-that-would-hang-if-the-shell-were-buffered",
+        "text": "A test that would hang if the shell were buffered"
+      },
+      {
+        "depth": 2,
+        "id": "what-gzip-cost",
+        "text": "What gzip cost"
+      },
+      {
+        "depth": 2,
+        "id": "which-files-are-worth-compressing-at-build-time",
+        "text": "Which files are worth compressing at build time?"
+      },
+      {
+        "depth": 2,
+        "id": "where-http-2-fits",
+        "text": "Where HTTP/2 fits"
+      },
+      {
+        "depth": 2,
+        "id": "the-clearest-runtime-gain-was-image-resizing",
+        "text": "The clearest runtime gain was image resizing"
+      },
+      {
+        "depth": 2,
+        "id": "try-it-on-your-own-page",
+        "text": "Try it on your own page"
+      }
+    ],
+    "nextSlug": "bun-1-3-12-made-the-benchmark-faster-but-the-rbssr-gap-remains"
+  },
+  {
     "slug": "bun-1-3-12-made-the-benchmark-faster-but-the-rbssr-gap-remains",
     "title": "Bun 1.3.12 Made SSR Faster, but the react-bun-ssr Gap Remains",
     "description": "A short update on the April 2026 rerun showing Bun 1.3.12 improving both react-bun-ssr and Next.js while the Bun-native SSR gap remains large.",
@@ -51,6 +114,7 @@
         "text": "Where to go next"
       }
     ],
+    "prevSlug": "bun-1-5-streaming-compression",
     "nextSlug": "a-small-honest-rbssr-vs-nextjs-benchmark"
   },
   {

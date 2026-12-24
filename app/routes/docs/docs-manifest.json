@@ -747,6 +747,11 @@
     "headings": [
       {
         "depth": 2,
+        "id": "streaming-with-gzip",
+        "text": "Streaming with gzip"
+      },
+      {
+        "depth": 2,
         "id": "minimal-working-example",
         "text": "Minimal working example"
       },
@@ -1265,6 +1270,11 @@
       },
       {
         "depth": 2,
+        "id": "direct-https-and-http-2",
+        "text": "Direct HTTPS and HTTP/2"
+      },
+      {
+        "depth": 2,
         "id": "related-apis",
         "text": "Related APIs"
       },
@@ -1305,6 +1315,11 @@
         "depth": 2,
         "id": "cache-policy-defaults",
         "text": "Cache policy defaults"
+      },
+      {
+        "depth": 2,
+        "id": "production-compression",
+        "text": "Production compression"
       },
       {
         "depth": 2,

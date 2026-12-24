@@ -6,6 +6,7 @@ import {
   createBuildManifest,
   ensureCleanDirectory,
   generateClientEntries,
+  precompressClientAssets,
 } from "../runtime/build-tools";
 import { loadUserConfig, resolveConfig } from "../runtime/config";
 import { ensureDir, existsPath, writeText, writeTextIfChanged } from "../runtime/io";
@@ -93,9 +94,12 @@ export async function runBuild(cwd = process.cwd()): Promise<void> {
       publicPrefix: "/client/",
     });
 
+    const buildManifest = createBuildManifest(routeAssets);
+    if (userConfig.compression?.precompress) {
+      buildManifest.precompressed = await precompressClientAssets(resolved);
+    }
     await copyDirRecursive(resolved.publicDir, distClientDir);
 
-    const buildManifest = createBuildManifest(routeAssets);
     await writeText(
       path.join(resolved.distDir, "manifest.json"),
       JSON.stringify(buildManifest, null, 2),

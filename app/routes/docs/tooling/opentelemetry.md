@@ -111,10 +111,12 @@ Without a body wrapper, the request hook observes response creation only. With t
 
 ## Browser navigations
 
+From RBSSR 0.7.1, import browser telemetry and its `ClientNavigationLifecycleEvent` type from `react-bun-ssr/client`. This entry excludes server startup and compression. Keep server instrumentation in the main package entry.
+
 `subscribeToNavigationLifecycle` reports `start`, `complete`, `abort`, and `error` events. Events include a framework route ID when a route matches, navigation ID, and duration for terminal events. They contain no raw path, query, fragment, or user input. Existing `subscribeToNavigation` behavior is unchanged.
 
 ```ts
-import { subscribeToNavigationLifecycle } from "react-bun-ssr";
+import { subscribeToNavigationLifecycle } from "react-bun-ssr/client";
 
 const unsubscribe = subscribeToNavigationLifecycle(event => {
   // Map route IDs to a bounded attribute set before exporting.

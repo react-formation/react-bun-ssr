@@ -4,6 +4,13 @@ All notable changes to `react-bun-ssr` are documented in this file.
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-24
+
+### Fixed
+
+- Browser builds of the root package now exclude the Bun HTTP server and gzip adapter. This fixes missing `node:zlib` exports when bundling navigation telemetry with Bun 1.5.
+- Added `react-bun-ssr/client` for `subscribeToNavigationLifecycle` and its `ClientNavigationLifecycleEvent` type. Both import paths share the same navigation session.
+
 ## [0.7.0] - 2026-12-24
 
 [Release notes](https://github.com/react-formation/react-bun-ssr/releases/tag/v0.7.0) · [Streaming measurements and configuration](https://react-bun-ssr.dev/blog/bun-1-5-streaming-compression)

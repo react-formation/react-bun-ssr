@@ -34,6 +34,7 @@ It is designed around Bun's runtime, server, bundler, markdown support, and file
 - [Bun-first runtime, build, and deployment model](/docs/deployment/bun-deployment)
 - [CSS Modules and static asset support](/docs/styling/css-modules)
 - [Response header config and static caching defaults](/docs/deployment/configuration)
+- [Browser navigation telemetry](https://react-bun-ssr.dev/docs/tooling/opentelemetry) via `react-bun-ssr/client` (0.7.1+)
 
 ## Installation
 

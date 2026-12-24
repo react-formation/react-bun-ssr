@@ -52,7 +52,12 @@
   "exports": {
     ".": {
       "types": "./framework/runtime/index.ts",
+      "browser": "./framework/runtime/browser.ts",
       "default": "./framework/index.ts"
+    },
+    "./client": {
+      "types": "./framework/runtime/client-api.ts",
+      "default": "./framework/runtime/client-api.ts"
     },
     "./route": {
       "types": "./framework/runtime/route-api.ts",

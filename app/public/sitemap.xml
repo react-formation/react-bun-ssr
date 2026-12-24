@@ -22,7 +22,7 @@
   </url>
   <url>
     <loc>https://react-bun-ssr.dev/blog/bun-1-5-streaming-compression</loc>
-    <lastmod>2026-12-24T15:03:32.657Z</lastmod>
+    <lastmod>2026-12-24T16:03:52+01:00</lastmod>
   </url>
   <url>
     <loc>https://react-bun-ssr.dev/blog/how-i-built-react-bun-ssr-with-ai</loc>
@@ -78,11 +78,11 @@
   </url>
   <url>
     <loc>https://react-bun-ssr.dev/docs/deployment/bun-deployment</loc>
-    <lastmod>2026-04-15T20:48:35+02:00</lastmod>
+    <lastmod>2026-12-24T16:03:52+01:00</lastmod>
   </url>
   <url>
     <loc>https://react-bun-ssr.dev/docs/deployment/configuration</loc>
-    <lastmod>2026-04-15T20:48:35+02:00</lastmod>
+    <lastmod>2026-12-24T16:03:52+01:00</lastmod>
   </url>
   <url>
     <loc>https://react-bun-ssr.dev/docs/deployment/troubleshooting</loc>
@@ -98,7 +98,7 @@
   </url>
   <url>
     <loc>https://react-bun-ssr.dev/docs/rendering/streaming-deferred</loc>
-    <lastmod>2026-04-15T20:48:35+02:00</lastmod>
+    <lastmod>2026-12-24T16:03:52+01:00</lastmod>
   </url>
   <url>
     <loc>https://react-bun-ssr.dev/docs/routing/file-based-routing</loc>
@@ -122,7 +122,7 @@
   </url>
   <url>
     <loc>https://react-bun-ssr.dev/docs/start/installation</loc>
-    <lastmod>2026-12-04T20:03:34+01:00</lastmod>
+    <lastmod>2026-12-24T16:03:52+01:00</lastmod>
   </url>
   <url>
     <loc>https://react-bun-ssr.dev/docs/start/overview</loc>

@@ -12,7 +12,7 @@ tags: api,generated
 
 Auto-generated from framework TypeScript exports. Do not edit manually.
 
-Import from `react-bun-ssr` for runtime startup APIs, config helpers, response helpers, and deployment-facing types. Start here when you are wiring Bun server startup or authoring `rbssr.config.ts`.
+Import from `react-bun-ssr` for runtime startup APIs, config helpers, response helpers, and deployment-facing types. For browser navigation telemetry, import `subscribeToNavigationLifecycle` and the `ClientNavigationLifecycleEvent` type from [`react-bun-ssr/client`](/docs/tooling/opentelemetry).
 
 ## Examples
 

@@ -85,6 +85,23 @@ describeConsumer("package smoke", () => {
     });
     expect(result.exitCode).toBe(0);
 
+    // Build against the installed package so export conditions and tarball contents are exercised.
+    await writeText(path.join(consumerDir, "telemetry.ts"), `
+      import { subscribeToNavigationLifecycle, type ClientNavigationLifecycleEvent } from "react-bun-ssr/client";
+      import { subscribeToNavigationLifecycle as legacy } from "react-bun-ssr";
+      const listen = (event: ClientNavigationLifecycleEvent) => console.log(event);
+      export const unsubscribe = [subscribeToNavigationLifecycle(listen), legacy(listen)];
+    `);
+    result = await runProcess({
+      cmd: ["bun", "build", "telemetry.ts", "--target=browser", "--outdir=browser", "--metafile=browser.json"],
+      cwd: consumerDir,
+    });
+    expect(result.exitCode, result.stderr).toBe(0);
+    const graph = JSON.parse(await readText(path.join(consumerDir, "browser.json")));
+    const inputs = Object.keys(graph.inputs);
+    expect(inputs.filter(name => name.endsWith("/client-runtime.tsx"))).toHaveLength(1);
+    expect(inputs.filter(name => /\.server\.tsx?$|\/runtime\/(server|request-executor)\.ts$|node:zlib/.test(name))).toEqual([]);
+
     result = await runProcess({
       cmd: ["bun", "run", "typecheck"],
       cwd: consumerDir,

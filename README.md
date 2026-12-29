@@ -29,6 +29,7 @@ It is designed around Bun's runtime, server, bundler, markdown support, and file
 - [File-based routing](/docs/routing/file-based-routing) for pages, APIs, dynamic params, and markdown routes
 - [Layouts, route groups, and middleware](/docs/routing/layouts-and-groups) with a dedicated [middleware pipeline](/docs/routing/middleware)
 - [Loaders and actions](/docs/data/loaders) for explicit data fetching and mutation flow
+- [Request-scoped cache](/docs/data/request-cache) for SQL and API calls via `cache()` (0.8.0+)
 - [Streaming SSR and deferred data](/docs/rendering/streaming-deferred)
 - Soft client transitions with [`Link` and `useRouter`](/docs/routing/navigation)
 - [Bun-first runtime, build, and deployment model](/docs/deployment/bun-deployment)

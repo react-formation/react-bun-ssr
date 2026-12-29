@@ -18,12 +18,20 @@ Document language
 - Applications select and validate language tags; RBSSR does not detect locales or translate content. Use settled request data and keep Bun-only logic in server companions.
 - The Head and Meta guide includes an i18next EN/FR example: create an instance per loader request, await init, return `resolvedLanguage` and translated strings, and read the serialized language in `documentLang`.
 
+Request cache
+- `cache(key, fn)` from `react-bun-ssr/route` memoizes a server helper (SQL query, API call, …) for one HTTP request.
+- The key is an explicit stable string; use the module path plus the function name, for example `"app/lib/users.server.ts#getUser"`. The key is stable across separately bundled server files.
+- Primitives are compared by value, objects and functions by identity; async results share the in-flight promise; thrown errors and rejections are cached for the rest of the request.
+- One store per request (document, transition, action, API). Prefetch and the following navigation are separate requests. Outside a request and in browser bundles, `cache` passes through.
+- Guide: https://react-bun-ssr.dev/docs/data/request-cache
+
 Primary docs
 - Docs home: https://react-bun-ssr.dev/docs
 - Quick start: https://react-bun-ssr.dev/docs/start/quick-start
 - Overview: https://react-bun-ssr.dev/docs/start/overview
 - File-based routing: https://react-bun-ssr.dev/docs/routing/file-based-routing
 - Loaders: https://react-bun-ssr.dev/docs/data/loaders
+- Request cache: https://react-bun-ssr.dev/docs/data/request-cache
 - Head and meta: https://react-bun-ssr.dev/docs/rendering/head-meta
 - Deployment on Bun: https://react-bun-ssr.dev/docs/deployment/bun-deployment
 - OpenTelemetry integration: https://react-bun-ssr.dev/docs/tooling/opentelemetry

@@ -4,6 +4,17 @@ All notable changes to `react-bun-ssr` are documented in this file.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-29
+
+### Added
+
+- Added `cache(key, fn)` from `react-bun-ssr/route` to memoize SQL queries, API calls, and other server helpers for one HTTP request. Repeated and concurrent calls with the same key and arguments execute once and share the result across middleware, loaders, actions, API handlers, `defer()` settlements, and rendering. Thrown errors and rejections are cached for the request; the helper passes through outside a request and in browser bundles. The explicit key stays stable across separately bundled server modules.
+
+### Docs and tests
+
+- Added the [Request Cache guide](https://react-bun-ssr.dev/docs/data/request-cache), API reference entry, and cross-links from the Loaders and Middleware guides; regenerated API docs, docs manifest, search index, and sitemap.
+- Added unit, browser-build, and integration coverage for document, transition, action, API, production-build, and concurrent-request behavior.
+
 ## [0.7.1] - 2026-12-24
 
 ### Fixed

@@ -29,6 +29,7 @@ import {
 import { handleImageOptimizerRequest, isImageOptimizerRequest } from "./image-optimizer.server";
 import { sortRoutesBySpecificity } from "./route-order";
 import { applyResponseContext } from "./response-context";
+import { runWithRequestCache } from "./request-cache";
 import {
   createCatchAppTree,
   createErrorAppTree,
@@ -1681,35 +1682,39 @@ export function createRequestExecutor(options: {
 
   const onRequest = runtimeOptions.onRequest;
 
+  const handleRequest = async (request: Request): Promise<Response> => {
+    if (!onRequest) {
+      return fetchHandler(request);
+    }
+
+    let execution: Promise<Response> | undefined;
+    const observation: ServerRequestObservation = {};
+    const next = (): Promise<Response> => {
+      execution ??= fetchHandler(request, observation);
+      return execution;
+    };
+
+    let observedResponse: Response | void = undefined;
+    try {
+      observedResponse = await onRequest(request, next, observation);
+    } catch {
+      // Observability integrations must not affect application responses.
+    }
+
+    const observedExecution = execution !== undefined;
+    let response: Response;
+    try {
+      response = await next();
+    } catch (error) {
+      observation.errorClass = "server_error";
+      throw error;
+    }
+    return observedExecution && observedResponse instanceof Response ? observedResponse : response;
+  };
+
   return {
     async fetch(request: Request): Promise<Response> {
-      if (!onRequest) {
-        return fetchHandler(request);
-      }
-
-      let execution: Promise<Response> | undefined;
-      const observation: ServerRequestObservation = {};
-      const next = (): Promise<Response> => {
-        execution ??= fetchHandler(request, observation);
-        return execution;
-      };
-
-      let observedResponse: Response | void = undefined;
-      try {
-        observedResponse = await onRequest(request, next, observation);
-      } catch {
-        // Observability integrations must not affect application responses.
-      }
-
-      const observedExecution = execution !== undefined;
-      let response: Response;
-      try {
-        response = await next();
-      } catch (error) {
-        observation.errorClass = "server_error";
-        throw error;
-      }
-      return observedExecution && observedResponse instanceof Response ? observedResponse : response;
+      return runWithRequestCache(() => handleRequest(request));
     },
   };
 }

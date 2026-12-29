@@ -91,6 +91,11 @@ const SYMBOL_DETAILS: Record<
     description: "Per-route client asset metadata (entry script and CSS files).",
     links: [{ label: "Build Output", href: "/docs/tooling/build-output" }],
   },
+  cache: {
+    description:
+      "Memoizes a server helper (SQL query, API call, …) for one request, keyed by an explicit stable key plus the call arguments.",
+    links: [{ label: "Request Cache", href: "/docs/data/request-cache" }],
+  },
   createRouteAction: {
     description:
       "Creates a client action stub compatible with `useActionState(action, initialState)` for current-route page mutations.",

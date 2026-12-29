@@ -291,7 +291,11 @@ async function validateNodeApiPolicy(): Promise<void> {
       // Bun's Web CompressionStream cannot sync-flush a progressive SSR shell.
       const streamingAdapter = relativePath === "framework/runtime/compression.server.ts"
         && (moduleName === "zlib" || moduleName === "stream");
-      if (!streamingAdapter && !ALLOWED_NODE_IMPORTS.has(moduleName)) {
+      // Bun implements AsyncLocalStorage but exposes no Bun-native async-context API;
+      // request-scoped memoization needs it across await and streaming boundaries.
+      const requestCacheAdapter = relativePath === "framework/runtime/request-cache.ts"
+        && moduleName === "async_hooks";
+      if (!streamingAdapter && !requestCacheAdapter && !ALLOWED_NODE_IMPORTS.has(moduleName)) {
         disallowedNodeImports.push(`${relativePath} -> node:${moduleName}`);
         continue;
       }

@@ -202,8 +202,13 @@ Do not use it when:
 - If you need mutation semantics, switch to an action instead of overloading the loader.
 - `useLoaderData()` is loader-only; action payload state belongs in `useActionState(action, initialState)` with `createRouteAction(...)`.
 
+## Deduplicating calls within a request
+
+When several helpers (or a middleware and a loader) need the same SQL query or API response, wrap the helper with [`cache()`](/docs/data/request-cache) so it runs once per request.
+
 ## Related APIs
 
+- [`cache`](/docs/data/request-cache)
 - [`Loader`](/docs/api/react-bun-ssr-route)
 - [`LoaderContext`](/docs/api/react-bun-ssr-route)
 - [`useLoaderData`](/docs/api/react-bun-ssr-route)

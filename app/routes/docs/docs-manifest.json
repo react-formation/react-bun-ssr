@@ -571,6 +571,11 @@
       },
       {
         "depth": 2,
+        "id": "deduplicating-calls-within-a-request",
+        "text": "Deduplicating calls within a request"
+      },
+      {
+        "depth": 2,
         "id": "related-apis",
         "text": "Related APIs"
       },
@@ -684,6 +689,51 @@
       }
     ],
     "prevSlug": "data/actions",
+    "nextSlug": "data/request-cache"
+  },
+  {
+    "slug": "data/request-cache",
+    "title": "Request-Scoped Caching for SQL and API Calls in Bun SSR",
+    "navTitle": "Request Cache",
+    "description": "Memoize SQL queries and API calls per request with cache(): one execution shared by middleware, loaders, actions, API handlers, deferred data, and rendering.",
+    "section": "Data",
+    "kind": "guide",
+    "order": 13,
+    "tags": [
+      "cache",
+      "memoization",
+      "sql",
+      "fetch",
+      "request-scope"
+    ],
+    "headings": [
+      {
+        "depth": 2,
+        "id": "minimal-working-example",
+        "text": "Minimal working example"
+      },
+      {
+        "depth": 2,
+        "id": "why-the-key-is-explicit",
+        "text": "Why the key is explicit"
+      },
+      {
+        "depth": 2,
+        "id": "what-gets-memoized",
+        "text": "What gets memoized"
+      },
+      {
+        "depth": 2,
+        "id": "limits",
+        "text": "Limits"
+      },
+      {
+        "depth": 2,
+        "id": "related-apis",
+        "text": "Related APIs"
+      }
+    ],
+    "prevSlug": "data/error-handling",
     "nextSlug": "rendering/ssr-hydration"
   },
   {
@@ -693,7 +743,7 @@
     "description": "Understand full-document SSR, payload injection, and client hydration in react-bun-ssr so Bun-rendered React route trees revive without drift.",
     "section": "Rendering",
     "kind": "guide",
-    "order": 13,
+    "order": 14,
     "tags": [
       "ssr",
       "hydration",
@@ -727,7 +777,7 @@
         "text": "Next step"
       }
     ],
-    "prevSlug": "data/error-handling",
+    "prevSlug": "data/request-cache",
     "nextSlug": "rendering/streaming-deferred"
   },
   {
@@ -737,7 +787,7 @@
     "description": "Stream full HTML documents and deferred loader chunks in react-bun-ssr so Bun React SSR pages reveal data progressively without blocking.",
     "section": "Rendering",
     "kind": "guide",
-    "order": 14,
+    "order": 15,
     "tags": [
       "streaming",
       "defer",
@@ -806,7 +856,7 @@
     "description": "Set route titles, meta descriptions, Open Graph tags, and head output in react-bun-ssr so SEO, hydration, and transitions stay aligned.",
     "section": "Rendering",
     "kind": "guide",
-    "order": 15,
+    "order": 16,
     "tags": [
       "seo",
       "head",
@@ -865,7 +915,7 @@
     "description": "Style react-bun-ssr routes with CSS Modules, colocated component styles, and scoped global selectors for framework-emitted markdown classes.",
     "section": "Styling",
     "kind": "guide",
-    "order": 16,
+    "order": 17,
     "tags": [
       "css",
       "modules",
@@ -908,7 +958,7 @@
     "description": "Organize global CSS in react-bun-ssr for design tokens, resets, typography primitives, and syntax highlighting while keeping route styles scoped.",
     "section": "Styling",
     "kind": "reference",
-    "order": 17,
+    "order": 18,
     "tags": [
       "global-css",
       "tokens",
@@ -951,7 +1001,7 @@
     "description": "Serve images, fonts, icons, and static files from app/public in react-bun-ssr with predictable URLs and production cache headers.",
     "section": "Styling",
     "kind": "reference",
-    "order": 18,
+    "order": 19,
     "tags": [
       "assets",
       "static",
@@ -989,7 +1039,7 @@
     "description": "Render local public images with the dedicated react-bun-ssr Image component and Bun.Image-backed optimization in Bun React SSR apps.",
     "section": "Styling",
     "kind": "guide",
-    "order": 19,
+    "order": 20,
     "tags": [
       "images",
       "assets",
@@ -1048,7 +1098,7 @@
     "description": "Understand the react-bun-ssr dev server workflow for Bun watch mode, rebuild signatures, transition endpoints, and reload semantics.",
     "section": "Tooling",
     "kind": "reference",
-    "order": 20,
+    "order": 21,
     "tags": [
       "dev",
       "watch",
@@ -1087,7 +1137,7 @@
     "description": "Use rbssr CLI commands to initialize, develop, typecheck, build, start, and preview Bun-native React SSR projects with react-bun-ssr.",
     "section": "Tooling",
     "kind": "reference",
-    "order": 21,
+    "order": 22,
     "tags": [
       "cli",
       "rbssr",
@@ -1130,7 +1180,7 @@
     "description": "Test react-bun-ssr projects across unit, integration, and end-to-end layers while preserving SSR behavior and route coverage.",
     "section": "Tooling",
     "kind": "reference",
-    "order": 22,
+    "order": 23,
     "tags": [
       "tests",
       "unit",
@@ -1174,7 +1224,7 @@
     "description": "Understand RBSSR server request and browser navigation hooks, privacy boundaries, and safe application-owned OpenTelemetry setup.",
     "section": "Tooling",
     "kind": "guide",
-    "order": 23,
+    "order": 24,
     "tags": [
       "telemetry",
       "tracing",
@@ -1207,7 +1257,7 @@
     "description": "Inspect the react-bun-ssr production build output, including client assets, route manifests, copied public files, and the Bun server entry.",
     "section": "Tooling",
     "kind": "reference",
-    "order": 24,
+    "order": 25,
     "tags": [
       "build",
       "manifest",
@@ -1250,7 +1300,7 @@
     "description": "Deploy react-bun-ssr apps on Bun with production build output, server startup, public assets, and a small runtime surface without a Node adapter.",
     "section": "Deployment",
     "kind": "guide",
-    "order": 25,
+    "order": 26,
     "tags": [
       "deploy",
       "bun",
@@ -1294,7 +1344,7 @@
     "description": "Configure react-bun-ssr deployment settings for headers, ports, public paths, server bytecode behavior, and Bun production runtime defaults.",
     "section": "Deployment",
     "kind": "reference",
-    "order": 26,
+    "order": 27,
     "tags": [
       "config",
       "headers",
@@ -1342,7 +1392,7 @@
     "description": "Debug react-bun-ssr hydration mismatches, stale generated artifacts, deployment failures, and Bun runtime issues in production SSR apps.",
     "section": "Deployment",
     "kind": "reference",
-    "order": 27,
+    "order": 28,
     "tags": [
       "troubleshooting",
       "hydration",
@@ -1391,7 +1441,7 @@
     "description": "Choose the right react-bun-ssr package entrypoint for Bun server startup, route modules, hooks, helpers, and generated TypeScript signatures.",
     "section": "API",
     "kind": "reference",
-    "order": 28,
+    "order": 29,
     "tags": [
       "api",
       "reference",
@@ -1444,7 +1494,7 @@
     "description": "Map the Bun-native APIs behind react-bun-ssr to public framework features, internal runtime behavior, and the official Bun documentation.",
     "section": "API",
     "kind": "reference",
-    "order": 29,
+    "order": 30,
     "tags": [
       "bun",
       "api",
@@ -1508,7 +1558,7 @@
     "description": "Reference the public react-bun-ssr runtime exports for Bun server startup, framework config, JSON helpers, redirects, and deployment types.",
     "section": "API",
     "kind": "api",
-    "order": 30,
+    "order": 31,
     "tags": [
       "api",
       "generated"
@@ -1815,7 +1865,7 @@
     "description": "Reference route module contracts, loaders, actions, hooks, navigation helpers, and error primitives for Bun-native React SSR routes.",
     "section": "API",
     "kind": "api",
-    "order": 31,
+    "order": 32,
     "tags": [
       "api",
       "generated"
@@ -1875,6 +1925,11 @@
         "depth": 2,
         "id": "assertsameoriginaction",
         "text": "assertSameOriginAction"
+      },
+      {
+        "depth": 2,
+        "id": "cache",
+        "text": "cache"
       },
       {
         "depth": 2,
@@ -2072,7 +2127,7 @@
     "description": "Reference the dedicated Image component entrypoint for local public image optimization through Bun.Image in Bun-native React SSR apps.",
     "section": "API",
     "kind": "api",
-    "order": 32,
+    "order": 33,
     "tags": [
       "api",
       "generated"

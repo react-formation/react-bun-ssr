@@ -130,7 +130,7 @@ Use `_middleware.ts` when the behavior belongs to a route subtree. Use the route
 ## Rules
 
 - Call `next()` at most once.
-- Write request-scoped values onto `ctx.locals` for later loader/action access.
+- Write request-scoped values onto `ctx.locals` for later loader/action access, or wrap shared helpers with [`cache()`](/docs/data/request-cache) to avoid running the same query or API call twice.
 - Middleware runs before loaders, actions, and API handlers.
 - `ctx.cookies` is still the framework `Map<string, string>` abstraction, not Bun's `CookieMap`.
 - Use `ctx.response.headers` and `ctx.response.cookies` for staged response mutations.

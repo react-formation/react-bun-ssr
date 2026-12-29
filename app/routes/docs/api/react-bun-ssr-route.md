@@ -169,6 +169,17 @@ export interface AppRouteLocals extends RootAppRouteLocals, Record<string, unkno
 assertSameOriginAction(ctx: Pick<RequestContext<AppRouteLocals>, "request" | "url">): void
 ```
 
+## cache
+
+- Kind: function
+- Source: `framework/runtime/request-cache.ts`
+- Description: Memoizes a server helper (SQL query, API call, …) for one request, keyed by an explicit stable key plus the call arguments.
+- Learn more: [Request Cache](/docs/data/request-cache)
+
+```ts
+cache<Args extends unknown[], Result>(key: string, fn: (...args: Args) => Result): (...args: Args) => Result
+```
+
 ## createRouteAction
 
 - Kind: function

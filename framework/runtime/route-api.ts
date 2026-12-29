@@ -44,6 +44,7 @@ export type RouteErrorContext = RuntimeRouteErrorContext;
 export type RouteErrorResponse = RuntimeRouteErrorResponse;
 
 export { assertSameOriginAction, defer, json, redirect, sanitizeRedirectTarget } from "./helpers";
+export { cache } from "./request-cache";
 export { isRouteErrorResponse, notFound, routeError } from "./route-errors";
 export { Link, type LinkProps } from "./link";
 export { useRouter, type Router, type RouterNavigateInfo, type RouterNavigateListener, type RouterNavigateOptions } from "./router";

@@ -102,6 +102,12 @@ export const sidebar: SidebarSection[] = [
         description: "Use TanStack-style caught errors, notFound, boundaries, and route lifecycle hooks.",
         kind: "guide",
       },
+      {
+        title: "Request Cache",
+        slug: "data/request-cache",
+        description: "Memoize SQL queries and API calls per request with cache() across the server pipeline.",
+        kind: "guide",
+      },
     ],
   },
   {

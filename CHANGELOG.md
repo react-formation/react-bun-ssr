@@ -4,6 +4,16 @@ All notable changes to `react-bun-ssr` are documented in this file.
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-29
+
+### Fixed
+
+- Client navigation checks the 30-second expiration on every lookup and respects `Cache-Control: no-store`. Default transitions now fetch fresh data on click after an intent prefetch. Use `prefetch="none"` to avoid speculative requests.
+- Returning a `Response` from `onRequest` before calling `next()` skips framework execution. Observer exceptions still allow the request to proceed. Configuration types now accept `runtimeOptions.resolvePaths`.
+- Client routing prefers a matching index over an empty catch-all. A JSX root can load a plain server companion such as `root.server.ts` alongside `root.tsx`.
+- Responsive images use their declared width for the fallback URL, or 384 pixels in fill mode.
+- Streamed head scripts stay within the managed markers, and navigation updates JSON-LD content when the script attributes stay the same.
+
 ## [0.8.0] - 2026-12-29
 
 ### Added
@@ -246,7 +256,8 @@ All notable changes to `react-bun-ssr` are documented in this file.
 
 > Note: there is no separate `v0.1.0` tag in this repository. `0.1.x` history begins at `v0.1.1`.
 
-[Unreleased]: https://github.com/react-formation/react-bun-ssr/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/react-formation/react-bun-ssr/compare/v0.8.1...HEAD
+[0.8.1]: https://github.com/react-formation/react-bun-ssr/compare/v0.8.0...v0.8.1
 [0.5.0]: https://github.com/react-formation/react-bun-ssr/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/react-formation/react-bun-ssr/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/react-formation/react-bun-ssr/compare/v0.3.2...v0.4.0

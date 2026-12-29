@@ -77,6 +77,9 @@ describe("document and head contracts", () => {
       for (const documentHtml of [html, streamedHtml]) {
         const scripts = [...documentHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
         expect(scripts).toHaveLength(1);
+        expect(documentHtml.indexOf("data-rbssr-head-start")).toBeGreaterThan(-1);
+        expect(scripts[0]!.index!).toBeGreaterThan(documentHtml.indexOf("data-rbssr-head-start"));
+        expect(scripts[0]!.index!).toBeLessThan(documentHtml.indexOf("data-rbssr-head-end"));
         expect(JSON.parse(scripts[0]![1]!)).toEqual(structured);
         expect(scripts[0]![1]).not.toContain("<");
         expect(documentHtml).toContain("<title>Structured data</title>");

@@ -249,7 +249,6 @@ function createVersionedCssHrefs(assets: HydrationDocumentAssets): string[] {
 }
 
 interface DocumentRenderState {
-  cssHrefs: string[];
   deferredBootstrapScript: string;
   devReloadScript?: string;
   payloadJson: string;
@@ -263,7 +262,6 @@ function createDocumentRenderState(options: {
   routerSnapshot: ClientRouterSnapshot;
 }): DocumentRenderState {
   return {
-    cssHrefs: createVersionedCssHrefs(options.assets),
     deferredBootstrapScript: buildDeferredBootstrapScript(),
     devReloadScript: typeof options.assets.devVersion === "number"
       ? buildDevReloadClientScript(options.assets.devVersion)
@@ -304,34 +302,35 @@ function DeferredScriptItem(options: { entry: DeferredSettleEntry }): ReactEleme
   return <script dangerouslySetInnerHTML={{ __html: code }} />;
 }
 
+// Render the marker pair around completed markup so React cannot hoist the
+// closing meta marker ahead of inline scripts during streaming.
+function createDocumentHead(managedHeadMarkup: string): string {
+  return `
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta ${RBSSR_HEAD_MARKER_START_ATTR}="1" />
+    ${managedHeadMarkup}
+    <meta ${RBSSR_HEAD_MARKER_END_ATTR}="1" />
+  `;
+}
+
 function HtmlDocument(options: {
   appTree: ReactElement;
   payload: RenderPayload;
   assets: HydrationDocumentAssets;
-  managedHeadElements: ReactNode[];
+  managedHeadMarkup: string;
   routerSnapshot: ClientRouterSnapshot;
   deferredSettleEntries: DeferredSettleEntry[];
 }): ReactElement {
-  const { appTree, managedHeadElements, deferredSettleEntries } = options;
+  const { appTree, managedHeadMarkup, deferredSettleEntries } = options;
   const documentState = createDocumentRenderState({
     assets: options.assets,
     payload: options.payload,
     routerSnapshot: options.routerSnapshot,
   });
-  const cssLinks = documentState.cssHrefs.map((versionedHref, index) => {
-    return <link key={`css:${index}:${versionedHref}`} rel="stylesheet" href={versionedHref} />;
-  });
-
   return (
     <html lang={options.payload.documentLang ?? "en"}>
-      <head>
-        <meta charSet="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta {...{ [RBSSR_HEAD_MARKER_START_ATTR]: "1" }} />
-        {managedHeadElements}
-        {cssLinks}
-        <meta {...{ [RBSSR_HEAD_MARKER_END_ATTR]: "1" }} />
-      </head>
+      <head dangerouslySetInnerHTML={{ __html: createDocumentHead(managedHeadMarkup) }} />
       <body>
         <div id="rbssr-root">{appTree}</div>
         <script
@@ -368,6 +367,7 @@ export async function renderDocumentStream(options: {
   payload: RenderPayload;
   assets: HydrationDocumentAssets;
   headElements: ReactNode[];
+  managedHeadMarkup?: string;
   routerSnapshot: ClientRouterSnapshot;
   deferredSettleEntries?: DeferredSettleEntry[];
 }): Promise<ReadableStream<Uint8Array>> {
@@ -376,7 +376,10 @@ export async function renderDocumentStream(options: {
       appTree={options.appTree}
       payload={options.payload}
       assets={options.assets}
-      managedHeadElements={options.headElements}
+      managedHeadMarkup={options.managedHeadMarkup ?? createManagedHeadMarkup({
+        headMarkup: renderToStaticMarkup(<>{options.headElements}</>),
+        assets: options.assets,
+      })}
       routerSnapshot={options.routerSnapshot}
       deferredSettleEntries={options.deferredSettleEntries ?? []}
     />,
@@ -415,13 +418,7 @@ export function renderDocument(options: {
 
   return `<!doctype html>
 <html lang="${Bun.escapeHTML(options.payload.documentLang ?? "en")}">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta ${RBSSR_HEAD_MARKER_START_ATTR}="1" />
-    ${managedHeadMarkup}
-    <meta ${RBSSR_HEAD_MARKER_END_ATTR}="1" />
-  </head>
+  <head>${createDocumentHead(managedHeadMarkup)}</head>
   <body>
     <div id="rbssr-root">${appMarkup}</div>
     ${deferredBootstrapScript}

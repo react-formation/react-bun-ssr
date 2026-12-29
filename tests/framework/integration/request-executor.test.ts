@@ -3,6 +3,7 @@ import { createElement } from "react";
 import { afterEach, describe, expect, it, setDefaultTimeout } from "bun:test";
 import { resolveConfig } from "../../../framework/runtime/config";
 import { createRequestExecutor } from "../../../framework/runtime/request-executor";
+import { createServer } from "../../../framework/runtime/server";
 import type { ServerRequestObservation } from "../../../framework/runtime/types";
 import { createFixtureApp } from "../helpers/fixture-app";
 import { createTempDirRegistry } from "../helpers/temp-dir";
@@ -36,6 +37,35 @@ async function readTransitionLines(response: Response): Promise<Array<Record<str
 }
 
 describe("request executor contracts", () => {
+  it("honors an early response without executing the optimizer and runs next at most once", async () => {
+    let executions = 0;
+    const server = createServer({
+      mode: "development",
+      runtimeOptions: {
+        resolvePaths() {
+          executions++;
+          return {};
+        },
+        async onRequest(request, next) {
+          if (new URL(request.url).pathname === "/_rbssr/image") {
+            return new Response("Rate limited", { status: 429 });
+          }
+          const [first, second] = await Promise.all([next(), next()]);
+          return new Response(first === second ? "wrapped" : "duplicate");
+        },
+      },
+    });
+
+    const denied = await server.fetch(new Request("http://localhost/_rbssr/image?src=/art.png&w=320"));
+    expect(denied.status).toBe(429);
+    expect(await denied.text()).toBe("Rate limited");
+    expect(executions).toBe(0);
+
+    const allowed = await server.fetch(new Request("http://localhost/__rbssr/version"));
+    expect(await allowed.text()).toBe("wrapped");
+    expect(executions).toBe(1);
+  });
+
   it("wraps early framework responses once and ignores observer failures", async () => {
     const root = await tempDirs.create("rbssr-request-observer");
     const seen: Request[] = [];

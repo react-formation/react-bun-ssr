@@ -69,6 +69,8 @@ export interface RouteWireProtocol {
 
   startTransition(input: {
     to: string | URL;
+    onNoStore?: () => void;
+    prefetch?: boolean;
     onDeferredChunk?: (chunk: TransitionDeferredChunk) => void;
     signal?: AbortSignal;
   }): RouteWireTransitionHandle;
@@ -401,6 +403,16 @@ export function createRouteWireProtocol(deps: Pick<RouteWireDeps, "fetchImpl" | 
 
         if (!response.ok || !response.body) {
           throw new Error(`Transition request failed with status ${response.status}`);
+        }
+
+        if (/(?:^|,)\s*no-store\s*(?:,|$)/i.test(response.headers.get("cache-control") ?? "")) {
+          input.onNoStore?.();
+          if (input.prefetch) {
+            // Discard speculative data before it can populate the deferred runtime.
+            resolveInitial(null);
+            await response.body.cancel();
+            return;
+          }
         }
 
         const reader = response.body.getReader();

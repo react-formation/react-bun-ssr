@@ -45,6 +45,7 @@ describe("Image component", () => {
     );
 
     expect(html).toContain('sizes="(max-width: 768px) 100vw, 640px"');
+    expect(html).toContain('src="/_rbssr/image?src=%2Fhero.jpg&amp;w=640&amp;q=75&amp;format=webp"');
     expect(html).toContain("w=16&amp;q=75&amp;format=webp 16w");
     expect(html).toContain("w=1200&amp;q=75&amp;format=webp 1200w");
     expect(html).not.toContain("w=1920&amp;q=75&amp;format=webp 1920w");
@@ -64,6 +65,7 @@ describe("Image component", () => {
     );
 
     expect(html).toContain('sizes="100vw"');
+    expect(html).toContain('src="/_rbssr/image?src=%2Fhero.jpg&amp;w=384&amp;');
     expect(html).toContain("position:absolute");
     expect(html).toContain("width:100%");
     expect(html).toContain("height:100%");

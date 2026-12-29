@@ -154,7 +154,8 @@ export function Image(props: ImageProps) {
   const resolvedLoading = loading ?? (priority ? "eager" : "lazy");
   const resolvedDecoding = decoding ?? (priority ? "sync" : "async");
   const resolvedFetchPriority = fetchPriority ?? (priority ? "high" : undefined);
-  const widths = sizes ? toResponsiveWidths(width) : toNearestWidths(width ?? 384);
+  const fallbackWidth = width ?? 384;
+  const widths = sizes ? toResponsiveWidths(width) : toNearestWidths(fallbackWidth);
   const srcSet = optimized
     ? widths
         .map(candidateWidth => {
@@ -172,7 +173,7 @@ export function Image(props: ImageProps) {
   const renderedSrc = optimized
     ? createImageUrl({
         src,
-        width: widths[0] ?? width ?? 384,
+        width: fallbackWidth,
         quality,
         format,
         fit,

@@ -83,28 +83,17 @@ test.describe("Framework transitions", () => {
     await expect(page.evaluate(() => (window as typeof window & { __rbssrProbe?: string }).__rbssrProbe ?? null)).resolves.toBeNull();
   });
 
-  test("reuses the prefetched transition payload on click", async ({ page }) => {
-    const transitionRequests: string[] = [];
-    page.on("request", (request) => {
-      if (request.url().includes("/__rbssr/transition")) {
-        transitionRequests.push(request.url());
-      }
-    });
-
+  test("requests fresh data after a completed no-store prefetch", async ({ page }) => {
     await page.goto("/framework-test");
-    await page.locator("#prefetch-head-b").hover();
-
-    await expect
-      .poll(() => transitionRequests.filter((url) => url.includes("to=%2Fframework-test%2Fhead-b")).length)
-      .toBe(1);
-
-    await page.click("#prefetch-head-b");
+    const link = page.locator("#prefetch-head-b");
+    const transition = () => page.waitForResponse(response =>
+      response.url().includes("/__rbssr/transition?to=%2Fframework-test%2Fhead-b"),
+    );
+    const [prefetched] = await Promise.all([transition(), link.focus()]);
+    expect(prefetched.headers()["cache-control"]).toContain("no-store");
+    await Promise.all([transition(), link.press("Enter")]);
     await expect(page).toHaveURL(/\/framework-test\/head-b$/);
     await expect(page.getByRole("heading", { name: "Head B" })).toBeVisible();
-
-    await expect
-      .poll(() => transitionRequests.filter((url) => url.includes("to=%2Fframework-test%2Fhead-b")).length)
-      .toBe(1);
   });
 
   test("hard-navigates for cross-origin links", async ({ page }) => {

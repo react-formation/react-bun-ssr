@@ -104,6 +104,7 @@ export interface RequestExecutorDeps {
     payload: RenderPayload;
     assets: HydrationDocumentAssets;
     headElements: ReactNode[];
+    managedHeadMarkup?: string;
     routerSnapshot: ClientRouterSnapshot;
     deferredSettleEntries?: DeferredSettleEntry[];
   }): Promise<ReadableStream<Uint8Array>>;
@@ -1457,6 +1458,7 @@ export function createRequestExecutor(options: {
         payload: projection.clientPayload,
         assets: projection.assets,
         headElements: projection.headElements,
+        managedHeadMarkup: projection.managedHeadMarkup,
         routerSnapshot,
       });
 
@@ -1538,6 +1540,7 @@ export function createRequestExecutor(options: {
               payload: projection.clientPayload,
               assets: projection.assets,
               headElements: projection.headElements,
+              managedHeadMarkup: projection.managedHeadMarkup,
               routerSnapshot,
             });
             return toHtmlStreamResponse(stream, 404);
@@ -1551,6 +1554,7 @@ export function createRequestExecutor(options: {
             payload: projection.clientPayload,
             assets: projection.assets,
             headElements: projection.headElements,
+            managedHeadMarkup: projection.managedHeadMarkup,
             routerSnapshot,
           });
           return toHtmlStreamResponse(stream, serializedCatch.status);
@@ -1584,6 +1588,7 @@ export function createRequestExecutor(options: {
           payload: projection.clientPayload,
           assets: projection.assets,
           headElements: projection.headElements,
+          managedHeadMarkup: projection.managedHeadMarkup,
           routerSnapshot,
         });
         return toHtmlStreamResponse(stream, 500);
@@ -1660,6 +1665,7 @@ export function createRequestExecutor(options: {
             payload: projection.clientPayload,
             assets: projection.assets,
             headElements: projection.headElements,
+            managedHeadMarkup: projection.managedHeadMarkup,
             routerSnapshot,
             deferredSettleEntries,
           });
@@ -1701,7 +1707,10 @@ export function createRequestExecutor(options: {
       // Observability integrations must not affect application responses.
     }
 
-    const observedExecution = execution !== undefined;
+    if (!execution && observedResponse instanceof Response) {
+      return observedResponse;
+    }
+
     let response: Response;
     try {
       response = await next();
@@ -1709,7 +1718,7 @@ export function createRequestExecutor(options: {
       observation.errorClass = "server_error";
       throw error;
     }
-    return observedExecution && observedResponse instanceof Response ? observedResponse : response;
+    return observedResponse instanceof Response ? observedResponse : response;
   };
 
   return {

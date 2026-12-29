@@ -44,7 +44,9 @@ export default function TaskNav() {
 
 ## Prefetching
 
-`Link` defaults to `prefetch="intent"`, which means hover, focus, and touchstart can warm the route payload before the click.
+`Link` defaults to `prefetch="intent"`, which means hover, focus, and touchstart can start loading the route module and payload before the click.
+
+Transition responses default to `Cache-Control: no-store`. The client discards speculative payloads with this directive and requests fresh data on navigation. Use `prefetch="none"` to avoid speculative requests for private or expensive loaders. When a response permits reuse, the navigation session keeps its payload for up to 30 seconds from request start.
 
 ## Rules
 

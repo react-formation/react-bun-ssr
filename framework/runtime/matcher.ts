@@ -23,8 +23,7 @@ function normalizePathname(pathname: string): string[] {
     .map(part => decodeURIComponent(part));
 }
 
-function matchSegments(segments: RouteSegment[], pathname: string): Params | null {
-  const pathParts = normalizePathname(pathname);
+function matchSegments(segments: RouteSegment[], pathParts: string[]): Params | null {
   const params: Params = {};
 
   let i = 0;
@@ -66,14 +65,26 @@ export function matchRouteBySegments<T extends { segments: RouteSegment[] }>(
   routes: T[],
   pathname: string,
 ): { route: T; params: Params } | null {
+  const pathParts = normalizePathname(pathname);
+  let fallback: { route: T; params: Params } | null = null;
   for (const route of routes) {
-    const params = matchSegments(route.segments, pathname);
-    if (params) {
-      return { route, params };
+    const isCatchAll = route.segments.at(-1)?.kind === "catchall";
+    if (fallback && isCatchAll) {
+      continue;
     }
+    const params = matchSegments(route.segments, pathParts);
+    if (!params) {
+      continue;
+    }
+    // Bun prefers a matching index even when its catch-all ranks higher.
+    if (isCatchAll && route.segments.length > pathParts.length) {
+      fallback = { route, params };
+      continue;
+    }
+    return { route, params };
   }
 
-  return null;
+  return fallback;
 }
 
 export function matchPageRoute(

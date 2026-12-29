@@ -127,6 +127,13 @@ async function resolveServerCompanionFilePath(
   if (await existsPath(companionFilePath)) {
     return companionFilePath;
   }
+  // JSX roots and layouts can have server-only logic with no JSX.
+  if (/\.[jt]sx$/.test(companionFilePath)) {
+    const plainCompanion = companionFilePath.slice(0, -1);
+    if (await existsPath(plainCompanion)) {
+      return plainCompanion;
+    }
+  }
   return null;
 }
 

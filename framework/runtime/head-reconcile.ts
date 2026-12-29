@@ -62,6 +62,16 @@ function getManagedHeadNodes(startMarker: Element, endMarker: Element): Node[] {
   return nodes;
 }
 
+function syncStructuredData(current: Node, desired: Node): void {
+  if (
+    current.nodeName === "SCRIPT"
+    && (current as HTMLScriptElement).type.trim().toLowerCase() === "application/ld+json"
+    && current.textContent !== desired.textContent
+  ) {
+    current.textContent = desired.textContent;
+  }
+}
+
 function removeNode(node: Node): void {
   if (node.parentNode) {
     node.parentNode.removeChild(node);
@@ -233,6 +243,7 @@ export async function replaceManagedHead(
     const desiredSignature = nodeSignature(desiredNode);
 
     if (cursor && cursor !== endMarker && nodeSignature(cursor) === desiredSignature) {
+      syncStructuredData(cursor, desiredNode);
       unusedCurrentNodes.delete(cursor);
       cursor = cursor.nextSibling;
       continue;
@@ -250,6 +261,7 @@ export async function replaceManagedHead(
     }
 
     if (matchedNode) {
+      syncStructuredData(matchedNode, desiredNode);
       unusedCurrentNodes.delete(matchedNode);
       head.insertBefore(matchedNode, cursor ?? endMarker);
       continue;

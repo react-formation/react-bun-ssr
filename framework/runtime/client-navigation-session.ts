@@ -155,7 +155,7 @@ function sanitizePrefetchCache<T extends { createdAt: number }>(
   const ttlMs = options.ttlMs ?? PREFETCH_TTL_MS;
 
   for (const [key, entry] of cache.entries()) {
-    if (now - entry.createdAt > ttlMs) {
+    if (now - entry.createdAt >= ttlMs) {
       cache.delete(key);
     }
   }
@@ -216,33 +216,38 @@ export function createClientNavigationSession(
 
   function getOrCreatePrefetchEntry(
     toUrl: URL,
-    options: { signal?: AbortSignal } = {},
-  ): ClientNavigationPrefetchEntry {
+    options: { signal?: AbortSignal; prefetch?: boolean },
+  ): { entry: ClientNavigationPrefetchEntry; reused: boolean } {
     sanitizePrefetchCache(deps.state.prefetchCache, { now: now() });
 
     const cacheKey = getPrefetchKey(toUrl);
     const existing = deps.state.prefetchCache.get(cacheKey);
     if (existing) {
-      return existing;
+      return { entry: existing, reused: true };
     }
 
     const matched = getRouteMatch(toUrl);
     const modulePromise = matched
       ? deps.loadRouteModule(matched.route.id).catch(() => undefined)
       : Promise.resolve();
+    const evict = () => {
+      if (deps.state.prefetchCache.get(cacheKey) === entry) {
+        deps.state.prefetchCache.delete(cacheKey);
+      }
+    };
     const transition = deps.protocol.startTransition({
+      prefetch: options.prefetch,
+      onNoStore: evict,
       to: toUrl,
       onDeferredChunk: deps.onDeferredChunk,
       signal: options.signal,
     });
 
     const initialPromise = transition.initialPromise.catch(() => {
-      deps.state.prefetchCache.delete(cacheKey);
+      evict();
       return null;
     });
-    const donePromise = transition.donePromise.catch(() => {
-      deps.state.prefetchCache.delete(cacheKey);
-    });
+    const donePromise = transition.donePromise.catch(evict);
 
     const entry = {
       createdAt: now(),
@@ -252,7 +257,7 @@ export function createClientNavigationSession(
     };
 
     deps.state.prefetchCache.set(cacheKey, entry);
-    return entry;
+    return { entry, reused: false };
   }
 
   function isClientNavigationInfo(value: unknown): value is ClientNavigationApiInfo {
@@ -442,11 +447,9 @@ export function createClientNavigationSession(
     deps.state.transitionAbortController = abortController;
 
     try {
-      const prefetchKey = getPrefetchKey(toUrl);
-      const existingPrefetch = deps.state.prefetchCache.get(prefetchKey);
-      const prefetchEntry = existingPrefetch
-        ?? getOrCreatePrefetchEntry(toUrl, { signal: abortController.signal });
-      const usedPrefetch = Boolean(existingPrefetch);
+      const { entry: prefetchEntry, reused } = getOrCreatePrefetchEntry(toUrl, {
+        signal: abortController.signal,
+      });
       const navigationToken = deps.state.navigationToken;
 
       await prefetchEntry.modulePromise;
@@ -463,7 +466,14 @@ export function createClientNavigationSession(
         });
       }
 
-      const initial = await prefetchEntry.initialPromise;
+      let usedPrefetch = reused;
+      let initial = await prefetchEntry.initialPromise;
+      // A speculative request may reveal no-store only after the click.
+      if (!initial && usedPrefetch && !abortController.signal.aborted) {
+        usedPrefetch = false;
+        const fresh = getOrCreatePrefetchEntry(toUrl, { signal: abortController.signal });
+        initial = await fresh.entry.initialPromise;
+      }
       if (isStaleNavigationToken(deps.state.navigationToken, navigationToken)) {
         emitLifecycle({ phase: "abort", navigationId, routeId, durationMs: Math.max(0, now() - startedAt) });
         return null;
@@ -539,7 +549,7 @@ export function createClientNavigationSession(
 
   return {
     prefetch(toUrl, options = {}) {
-      getOrCreatePrefetchEntry(toUrl, options);
+      getOrCreatePrefetchEntry(toUrl, { ...options, prefetch: true });
     },
 
     navigate,

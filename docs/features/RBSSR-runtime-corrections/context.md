@@ -1,0 +1,1 @@
+TavernRadar reported stale transitions, route disagreement and incorrect rendering on 0.8.0. Reproductions on Bun 1.5.0 showed a ten-minute cache hit, locale index shadowing, ignored root companion, discarded early Response and 16px fallback. See framework/runtime and tests/framework.

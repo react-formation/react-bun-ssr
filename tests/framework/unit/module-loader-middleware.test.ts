@@ -14,6 +14,16 @@ afterEach(async () => {
   await tempDirs.cleanup();
 });
 
+it("discovers root.server.ts beside root.tsx", async () => {
+  const root = await createFixtureApp(tempDirs, {
+    "app/root.tsx": "export default function Root() { return null; }",
+    "app/root.server.ts": 'export const documentLang = () => "fr";',
+  }, "rbssr-root-companion");
+
+  const module = await loadRouteModule(path.join(root, "app/root.tsx"));
+  expect(module.documentLang).toBeFunction();
+});
+
 describe("module loader middleware normalization", () => {
   it("loads default and named global middleware in order", async () => {
     const root = await createFixtureApp(tempDirs, {

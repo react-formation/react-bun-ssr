@@ -607,8 +607,9 @@ export interface ServerRuntimeOptions {
   /**
    * Optional observer wrapper for every framework request, including static and
    * internal responses. `observation` contains bounded route/response metadata.
-   * Returning a Response may wrap the framework response (for example to observe
-   * stream completion); callback failures are ignored and `next` is idempotent.
+   * Return a Response before calling `next` to skip framework handling, or wrap
+   * the response from `next`. Returning void or throwing falls back to framework
+   * handling. Repeated calls to `next` share one execution.
    */
   onRequest?: (
     request: Request,

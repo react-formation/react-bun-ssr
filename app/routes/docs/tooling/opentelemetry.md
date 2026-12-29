@@ -14,6 +14,8 @@ RBSSR has no built-in telemetry exporter and does not send telemetry by default.
 
 ## Server requests
 
+Returning a `Response` before calling `next()` skips framework execution, including static files and the image optimizer. Supply any required headers on that response. Returning nothing or throwing lets the request proceed. Keep authorization checks in route handlers because observer errors do not block access.
+
 Pass `onRequest` in the second argument to `createServer`:
 
 ```ts

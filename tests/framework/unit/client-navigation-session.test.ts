@@ -1,3 +1,4 @@
+import { createRouteWireProtocol } from "../../../framework/runtime/route-wire-protocol";
 import { describe, expect, it } from "bun:test";
 import { createClientNavigationSession } from "../../../framework/runtime/client-navigation-session";
 import type {
@@ -177,6 +178,42 @@ describe("client navigation session", () => {
       "renderInitial:true",
       "emit",
     ]);
+  });
+
+  it("checks expiry even when navigating directly to a prefetched URL", async () => {
+    let time = 0;
+    const { calls, deps } = createTestDeps({ now: () => time });
+    const session = createClientNavigationSession(deps);
+    const url = new URL("http://localhost/guide");
+    session.prefetch(url);
+    time = 30_000;
+    await session.navigate(url);
+    expect(calls.filter(call => call === "startTransition")).toHaveLength(2);
+  });
+
+  it("never renders a no-store prefetch or reuses a previous no-store navigation", async () => {
+    const url = new URL("http://localhost/guide");
+    const rendered: unknown[] = [];
+    let requests = 0;
+    const { deps } = createTestDeps({
+      protocol: createRouteWireProtocol({
+        getCurrentUrl: () => url,
+        fetchImpl: (async (_input: RequestInfo | URL) => new Response(JSON.stringify({
+          type: "initial", kind: "page", status: 200, head: "", redirected: false,
+          payload: { routeId: "guide", params: {}, url: url.href, loaderData: ++requests },
+        }), { headers: { "Cache-Control": "private, No-Store" } })) as typeof fetch,
+      }),
+      renderInitial: async chunk => {
+        rendered.push(chunk.payload.loaderData);
+        return createNavigationResult(url.href);
+      },
+    });
+    const session = createClientNavigationSession(deps);
+    session.prefetch(url);
+    await session.navigate(url);
+    expect(deps.state.prefetchCache.size).toBe(0);
+    await session.navigate(url);
+    expect(rendered).toEqual([2, 3]);
   });
 
   it("evicts stale prefetch entries before creating a new transition entry", () => {

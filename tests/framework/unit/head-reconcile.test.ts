@@ -43,6 +43,19 @@ function createDocumentWithManagedHead(): Document {
 }
 
 describe("managed head reconciliation", () => {
+  it("updates JSON-LD with identical attributes, then removes it when leaving the route", async () => {
+    const documentRef = createDocumentWithManagedHead();
+    const scripts = (locale: string) => ["Product", "BreadcrumbList"]
+      .map(type => `<script type="application/ld+json">${JSON.stringify({ type, locale })}</script>`)
+      .join("");
+    await replaceManagedHead(scripts("en"), { documentRef });
+    await replaceManagedHead(scripts("fr"), { documentRef });
+    const data = Array.from(documentRef.head.querySelectorAll("script"), node => JSON.parse(node.textContent!));
+    expect(data).toEqual([{ type: "Product", locale: "fr" }, { type: "BreadcrumbList", locale: "fr" }]);
+    await replaceManagedHead("<title>Home</title>", { documentRef });
+    expect(documentRef.head.querySelectorAll("script")).toHaveLength(0);
+  });
+
   it("reuses script nodes when only inline text formatting changes and updates managed order", async () => {
     const documentRef = createDocumentWithManagedHead();
     const existingStylesheet = documentRef.head.querySelector('link[rel="stylesheet"][href="/shared.css"]');

@@ -85,6 +85,22 @@ describe("matcher", () => {
     expect(match?.route.id).toBe("blog_slug");
   });
 
+  it("prefers an index over an empty catch-all but keeps the catch-all as a fallback", () => {
+    const locale = { kind: "dynamic" as const, value: "locale" };
+    const catchAll = {
+      id: "nested",
+      routePath: "/:locale/*path",
+      segments: [locale, { kind: "catchall" as const, value: "path" }],
+      score: 21,
+    };
+    const index = { id: "home", routePath: "/:locale", segments: [locale], score: 20 };
+    const routes = [catchAll, index];
+
+    expect(matchClientPageRoute(routes, "/fr")).toEqual({ route: index, params: { locale: "fr" } });
+    expect(matchClientPageRoute(routes, "/fr/products")?.route).toBe(catchAll);
+    expect(matchClientPageRoute([catchAll], "/fr")?.params).toEqual({ locale: "fr", path: "" });
+  });
+
   it("matches catchall segments", () => {
     const match = matchPageRoute(pages, "/docs/a/b/c");
     expect(match?.params.slug).toBe("a/b/c");
